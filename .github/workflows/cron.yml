@@ -1,0 +1,23 @@
+name: Notification cron
+
+# Fallback scheduler for /api/cron/process-notifications on hosts without
+# cron support (e.g. Vercel Hobby's once-daily limit). Runs every 5 minutes.
+# Requires repository secrets: CRON_SECRET, CRON_URL (full endpoint URL).
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger notification cron
+        run: |
+          curl -fsS -X POST "$CRON_URL" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json"
+        env:
+          CRON_URL: ${{ secrets.CRON_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

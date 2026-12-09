@@ -19,7 +19,14 @@ interface QueueRow {
   lead_id: string;
   channel: string;
   recipient: string;
-  payload: { to: string; body: string; subject?: string };
+  payload: {
+    to: string;
+    body: string;
+    subject?: string;
+    templateParams?: string[];
+    templateName?: string;
+    templateLanguage?: string;
+  };
   attempts: number;
   max_attempts: number;
 }
@@ -44,16 +51,23 @@ async function processQueue(supabase: ReturnType<typeof createServiceClient>) {
   for (const row of (rows ?? []) as QueueRow[]) {
     const channel = row.channel as NotifyChannel;
     try {
-      await getNotifier(channel).send({
+      const providerMessageId = await getNotifier(channel).send({
         channel,
         to: row.payload.to || row.recipient,
         body: row.payload.body,
         subject: row.payload.subject,
+        templateParams: row.payload.templateParams,
+        templateName: row.payload.templateName,
+        templateLanguage: row.payload.templateLanguage,
       });
 
       await supabase
         .from("notification_queue")
-        .update({ status: "sent", sent_at: new Date().toISOString() })
+        .update({
+          status: "sent",
+          sent_at: new Date().toISOString(),
+          provider_message_id: providerMessageId ?? null,
+        })
         .eq("id", row.id);
       await supabase.from("notification_log").insert({
         lead_id: row.lead_id,
@@ -62,6 +76,7 @@ async function processQueue(supabase: ReturnType<typeof createServiceClient>) {
         recipient: row.recipient,
         status: "sent",
         attempts: row.attempts + 1,
+        provider_message_id: providerMessageId ?? null,
       });
       sent++;
     } catch (err) {
@@ -169,13 +184,18 @@ async function alertStaleNewLeads(supabase: ReturnType<typeof createServiceClien
 }
 
 async function handler(request: Request) {
-  // Optional cron auth: set CRON_SECRET and Vercel sends it as Bearer.
+  // Cron auth is mandatory: unset secret → refuse to run; set → require Bearer.
   const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = request.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  if (!secret) {
+    logEvent("error", "cron.misconfigured", { reason: "CRON_SECRET not set" });
+    return NextResponse.json(
+      { error: "Cron endpoint is not configured." },
+      { status: 500 },
+    );
+  }
+  const auth = request.headers.get("authorization");
+  if (auth !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const supabase = createServiceClient();

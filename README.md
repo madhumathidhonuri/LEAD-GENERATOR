@@ -66,6 +66,8 @@ supabase/
                              # verified_at, sales-scoped RLS
   migrations/0004_*.sql      # consent, gclid/fbclid, notification_queue,
                              # audit_log, new_alerted_at
+  migrations/0005_*.sql      # lead_status_history + trigger, whatsapp_inbound,
+                             # provider_message_id columns
   seed.sql                   # fake sample leads
   config.toml
 scripts/
@@ -102,6 +104,7 @@ Or open **SQL Editor** in the dashboard and run, in order:
 `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_attribution_and_rate_limits.sql`,
 `supabase/migrations/0003_otp_assignment_notifications.sql`,
 `supabase/migrations/0004_launch.sql`,
+`supabase/migrations/0005_status_history_whatsapp.sql`,
 then `supabase/seed.sql`.
 
 > The migration enables RLS and adds `leads`, `lead_notes`, `lead_followups`
@@ -238,14 +241,84 @@ npx prettier --write .   # format
 ## Reliability
 
 - **Durable notifications:** `enqueueNotifications` writes to
-  `notification_queue`; `GET /api/cron/process-notifications` (Vercel Cron,
-  every 5 min via `vercel.json`) delivers with exponential backoff
-  (2^n minutes, max 5 attempts). Set `CRON_SECRET` — Vercel sends it as a
-  Bearer token.
+  `notification_queue`; `GET|POST /api/cron/process-notifications` delivers
+  with exponential backoff (2^n minutes, max 5 attempts).
+- **Cron auth is mandatory:** if `CRON_SECRET` is unset the route returns 500
+  and processes nothing; when set, requests must send
+  `Authorization: Bearer $CRON_SECRET`.
 - The same cron alerts the assignee **and** admin about leads still `new`
   after 15 minutes (once per lead, `new_alerted_at`).
 - `GET /api/health` reports DB connectivity for uptime monitors.
 - Server code logs structured JSON via `src/lib/log.ts` (`logEvent`).
+- `lead_status_history` (trigger-written) powers the reports "avg time to
+  first call" metric — the first transition out of `new`.
+
+### Scheduling the cron
+
+`vercel.json` schedules `/api/cron/process-notifications` every 5 minutes.
+
+- **Vercel Pro:** cron jobs run on the declared schedule — nothing else needed.
+- **Vercel Hobby:** cron jobs run **at most once per day**, and only the
+  first invocation of the day is guaranteed. For 5-minute processing either
+  upgrade to Pro or use the included GitHub Actions fallback
+  (`.github/workflows/cron.yml`): add repository secrets `CRON_URL`
+  (full endpoint URL) and `CRON_SECRET`, and it will POST every 5 minutes.
+  Note GitHub may delay scheduled workflows by several minutes under load.
+
+## Meta WhatsApp Cloud API (optional)
+
+Set `NOTIFY_WHATSAPP_PROVIDER=meta` plus the `META_WA_*` vars to send lead
+alerts through the WhatsApp Business Cloud API instead of Gupshup/Twilio.
+
+- `META_WA_PHONE_NUMBER_ID`, `META_WA_ACCESS_TOKEN` (permanent **System User**
+  token), `META_WA_BUSINESS_ACCOUNT_ID`, `META_WA_API_VERSION` (default v21.0)
+- `META_WA_LEAD_TEMPLATE_NAME` + `META_WA_TEMPLATE_LANGUAGE` — approved
+  template used for **all business-initiated lead alerts**
+- `META_WA_APP_SECRET` + `META_WA_WEBHOOK_VERIFY_TOKEN` — webhook security
+- `META_WA_CONFIRM_TEMPLATE_NAME` + `META_WA_SEND_CUSTOMER_CONFIRM=true` —
+  optional "we'll call you" template to the customer after OTP (default OFF)
+
+### Submit this template in Meta Business Manager (category: Utility)
+
+Name suggestion: `new_lead_alert` — **6 body variables, in this order:**
+
+```
+New lead: {{1}}
+Phone: {{2}}
+City: {{3}}
+Vehicle: {{4}}
+Interest: {{5}}
+View lead: {{6}}
+```
+
+| # | Variable | Example        |
+|---|----------|----------------|
+| 1 | Customer name | Ravi Kumar |
+| 2 | Phone | 9876543210 |
+| 3 | City | Hyderabad |
+| 4 | Vehicle type × count | truck × 4 |
+| 5 | Product interest | gps-tracker |
+| 6 | Admin lead URL | https://…/admin/leads/… |
+
+Variable order is fixed in `leadTemplateParams()` (`src/lib/notify/service.ts`)
+— keep it in sync if you edit the template.
+
+### Webhook setup
+
+In Meta App → WhatsApp → Configuration, set the callback URL to
+`https://<your-domain>/api/whatsapp/webhook` and the verify token to
+`META_WA_WEBHOOK_VERIFY_TOKEN`. Subscribe to `messages` field. The route:
+
+- `GET` answers Meta's verification handshake
+- `POST` verifies `X-Hub-Signature-256` (HMAC-SHA256 with `META_WA_APP_SECRET`)
+- delivery statuses (`sent`/`delivered`/`read`/`failed` + reason) update
+  `notification_log` via `provider_message_id`
+- inbound replies are stored in `whatsapp_inbound` — the 24-hour
+  customer-service window used to decide template vs free-form text
+
+Meta error codes are mapped to clear `notification_log` reasons
+(`invalid_access_token`, `template_not_approved`, `recipient_not_on_whatsapp`,
+`recipient_not_opted_in`, `rate_limited`). The access token is never logged.
 
 ## Conversion tracking
 

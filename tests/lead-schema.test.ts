@@ -56,7 +56,8 @@ describe("leadSchema", () => {
   });
 
   it("rejects missing consent", () => {
-    const { consent: _c, ...noConsent } = valid;
+    const noConsent: Record<string, unknown> = { ...valid };
+    delete noConsent.consent;
     expect(leadSchema.safeParse(noConsent).success).toBe(false);
     expect(leadSchema.safeParse({ ...valid, consent: false }).success).toBe(false);
     expect(leadSchema.safeParse({ ...valid, consent: true }).success).toBe(true);

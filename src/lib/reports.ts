@@ -1,7 +1,8 @@
 /**
  * Report aggregation over lead rows. Pure functions — unit-tested.
- * "Avg time to first call" is approximated as updated_at - created_at for
- * leads that have moved past 'new' (no per-status timestamp exists yet).
+ * "Avg time to first call" = time from lead creation to the first
+ * lead_status_history transition out of 'new' (written by DB trigger).
+ * Leads without history are excluded; the metric is null → "n/a".
  */
 
 export interface ReportLead {
@@ -13,6 +14,13 @@ export interface ReportLead {
   utm_campaign: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface StatusEvent {
+  lead_id: string;
+  from_status: string | null;
+  to_status: string;
+  changed_at: string;
 }
 
 export interface DayCount {
@@ -50,7 +58,35 @@ function tally(rows: ReportLead[], key: (l: ReportLead) => string | null): Named
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-export function buildReport(leads: ReportLead[]): ReportData {
+/**
+ * First transition out of 'new' per lead → hours since created_at.
+ * The INSERT-time history row has from_status NULL; real transitions have
+ * from_status='new'.
+ */
+export function hoursToFirstCall(
+  leads: ReportLead[],
+  history: StatusEvent[],
+): { hours: number; leadId: string }[] {
+  const byLead = new Map<string, StatusEvent[]>();
+  for (const h of history) {
+    const arr = byLead.get(h.lead_id) ?? [];
+    arr.push(h);
+    byLead.set(h.lead_id, arr);
+  }
+  const out: { hours: number; leadId: string }[] = [];
+  for (const lead of leads) {
+    const events = (byLead.get(lead.id) ?? [])
+      .filter((e) => e.from_status === "new")
+      .sort((a, b) => Date.parse(a.changed_at) - Date.parse(b.changed_at));
+    const first = events[0];
+    if (!first) continue;
+    const hours = (Date.parse(first.changed_at) - Date.parse(lead.created_at)) / 3_600_000;
+    if (hours >= 0) out.push({ hours, leadId: lead.id });
+  }
+  return out;
+}
+
+export function buildReport(leads: ReportLead[], history: StatusEvent[] = []): ReportData {
   const days = new Map<string, number>();
   for (const l of leads) {
     const day = l.created_at.slice(0, 10);
@@ -65,16 +101,13 @@ export function buildReport(leads: ReportLead[]): ReportData {
     count: leads.filter((l) => l.status === s).length,
   })).filter((f) => f.count > 0);
 
-  // Leads past 'new': first status change approximated by updated_at.
-  const progressed = leads.filter((l) => l.status !== "new");
-  let avgHoursToFirstCall: number | null = null;
-  if (progressed.length > 0) {
-    const hours = progressed.map(
-      (l) => (Date.parse(l.updated_at) - Date.parse(l.created_at)) / 3_600_000,
-    );
-    avgHoursToFirstCall =
-      Math.round((hours.reduce((a, b) => a + b, 0) / hours.length) * 10) / 10;
-  }
+  const transitions = hoursToFirstCall(leads, history);
+  const avgHoursToFirstCall =
+    transitions.length > 0
+      ? Math.round(
+          (transitions.reduce((a, t) => a + t.hours, 0) / transitions.length) * 10,
+        ) / 10
+      : null;
 
   return {
     total: leads.length,

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { buildReport, type ReportLead } from "@/lib/reports";
+import { buildReport, type ReportLead, type StatusEvent } from "@/lib/reports";
 import { siteConfig } from "@/lib/site-config";
 
 export const instant = false;
@@ -50,7 +50,18 @@ export default async function AdminReportsPage() {
     .order("created_at", { ascending: false })
     .limit(MAX_ROWS);
 
-  const report = buildReport((leads ?? []) as ReportLead[]);
+  const leadIds = (leads ?? []).map((l) => l.id);
+  const { data: history } = leadIds.length
+    ? await supabase
+        .from("lead_status_history")
+        .select("lead_id, from_status, to_status, changed_at")
+        .in("lead_id", leadIds)
+    : { data: [] };
+
+  const report = buildReport(
+    (leads ?? []) as ReportLead[],
+    (history ?? []) as StatusEvent[],
+  );
   const truncated = (leads?.length ?? 0) >= MAX_ROWS;
 
   return (
@@ -91,12 +102,10 @@ export default async function AdminReportsPage() {
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-semibold">Avg time to first call</h2>
           <p className="mt-3 text-2xl font-bold tabular-nums">
-            {report.avgHoursToFirstCall == null
-              ? "—"
-              : `${report.avgHoursToFirstCall}h`}
+            {report.avgHoursToFirstCall == null ? "n/a" : `${report.avgHoursToFirstCall}h`}
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            Approximated from status-change timestamps.
+            Time from creation to first status change out of &quot;new&quot;.
           </p>
         </section>
         <Table title="By source" rows={report.bySource} />

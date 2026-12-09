@@ -1,6 +1,8 @@
+import { MetaWhatsApp } from "./meta";
+
 /**
  * Outbound notification providers.
- * WhatsApp: NOTIFY_WHATSAPP_PROVIDER=mock|gupshup|twilio
+ * WhatsApp: NOTIFY_WHATSAPP_PROVIDER=mock|gupshup|twilio|meta
  * SMS:      NOTIFY_SMS_PROVIDER=mock|twilio
  * Email:    NOTIFY_EMAIL_PROVIDER=mock|resend
  * Defaults to mock (console) — safe for local dev.
@@ -13,17 +15,24 @@ export interface NotificationMessage {
   to: string;
   body: string;
   subject?: string;
+  /** Ordered template body params (WhatsApp template messages). */
+  templateParams?: string[];
+  /** Override the default lead-alert template (e.g. customer confirmation). */
+  templateName?: string;
+  templateLanguage?: string;
 }
 
 export interface Notifier {
   name: string;
-  send(msg: NotificationMessage): Promise<void>;
+  /** Returns the provider message ID when available (e.g. WhatsApp wamid). */
+  send(msg: NotificationMessage): Promise<string | undefined>;
 }
 
 class MockNotifier implements Notifier {
   constructor(public name = "mock") {}
-  async send(msg: NotificationMessage) {
+  async send(msg: NotificationMessage): Promise<string | undefined> {
     console.log(`[notify:${this.name}] ${msg.channel} → ${msg.to}\n${msg.body}`);
+    return undefined;
   }
 }
 
@@ -34,7 +43,7 @@ class GupshupWhatsApp implements Notifier {
     private appName: string,
     private source: string,
   ) {}
-  async send(msg: NotificationMessage) {
+  async send(msg: NotificationMessage): Promise<string | undefined> {
     const res = await fetch(`https://api.gupshup.io/wa/api/v1/msg`, {
       method: "POST",
       headers: {
@@ -50,6 +59,7 @@ class GupshupWhatsApp implements Notifier {
       }),
     });
     if (!res.ok) throw new Error(`Gupshup failed: ${res.status}`);
+    return undefined;
   }
 }
 
@@ -60,7 +70,7 @@ class TwilioMessenger implements Notifier {
     private token: string,
     private from: string,
   ) {}
-  async send(msg: NotificationMessage) {
+  async send(msg: NotificationMessage): Promise<string | undefined> {
     // WhatsApp uses the whatsapp: prefix on both To and From.
     const prefix = msg.channel === "whatsapp" ? "whatsapp:" : "";
     const res = await fetch(
@@ -79,6 +89,7 @@ class TwilioMessenger implements Notifier {
       },
     );
     if (!res.ok) throw new Error(`Twilio failed: ${res.status}`);
+    return undefined;
   }
 }
 
@@ -88,7 +99,7 @@ class ResendEmail implements Notifier {
     private apiKey: string,
     private from: string,
   ) {}
-  async send(msg: NotificationMessage) {
+  async send(msg: NotificationMessage): Promise<string | undefined> {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -103,6 +114,7 @@ class ResendEmail implements Notifier {
       }),
     });
     if (!res.ok) throw new Error(`Resend failed: ${res.status}`);
+    return undefined;
   }
 }
 
@@ -125,6 +137,8 @@ export function getNotifier(channel: NotifyChannel): Notifier {
         );
       case "twilio":
         return twilio();
+      case "meta":
+        return new MetaWhatsApp();
       default:
         return new MockNotifier("whatsapp");
     }

@@ -20,16 +20,35 @@ interface ProfilePrefs {
   email?: boolean;
 }
 
+function adminUrl(leadId: string): string {
+  return `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/admin/leads/${leadId}`;
+}
+
 export function leadMessageBody(lead: NotifiableLead): string {
-  const adminUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/admin/leads/${lead.id}`;
   return [
     `New lead: ${lead.name}`,
     `Phone: ${lead.phone}`,
     `Location: ${lead.city}, ${lead.state}`,
     `Vehicle: ${lead.vehicle_type} × ${lead.vehicle_count}`,
     `Interest: ${lead.product_interest}`,
-    `View: ${adminUrl}`,
+    `View: ${adminUrl(lead.id)}`,
   ].join("\n");
+}
+
+/**
+ * Ordered WhatsApp template body params (must match the approved Meta
+ * template): customer name, phone, city, vehicle type + count,
+ * product interest, lead link.
+ */
+export function leadTemplateParams(lead: NotifiableLead): string[] {
+  return [
+    lead.name,
+    lead.phone,
+    lead.city,
+    `${lead.vehicle_type} × ${lead.vehicle_count}`,
+    lead.product_interest,
+    adminUrl(lead.id),
+  ];
 }
 
 /**
@@ -67,6 +86,7 @@ export async function enqueueNotifications(
         to: to!,
         body,
         subject: `New ${siteConfig.companyName} lead: ${lead.name}`,
+        ...(channel === "whatsapp" ? { templateParams: leadTemplateParams(lead) } : {}),
       },
     }));
 
