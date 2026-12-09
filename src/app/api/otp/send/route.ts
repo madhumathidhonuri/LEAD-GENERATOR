@@ -3,6 +3,7 @@ import { z } from "zod";
 import { normalizeIndianPhone } from "@/lib/otp/core";
 import { sendOtp, OtpError } from "@/lib/otp/service";
 import { checkRateLimitStrict, clientIp } from "@/lib/rate-limit";
+import { logEvent } from "@/lib/log";
 
 const bodySchema = z.object({
   phone: z.string().trim().min(10).max(20),
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
       );
     }
   } catch (err) {
-    console.error("OTP rate limit check failed:", err);
+    logEvent("error", "otp.send_rate_limit_error", { error: String(err) });
     return NextResponse.json({ error: "Service unavailable. Please try again." }, { status: 503 });
   }
 
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
         { status, headers: err.retryAfter ? { "Retry-After": String(err.retryAfter) } : {} },
       );
     }
-    console.error("OTP send error:", err);
+    logEvent("error", "otp.send_failed", { error: String(err) });
     return NextResponse.json({ error: "Could not send the code." }, { status: 500 });
   }
 

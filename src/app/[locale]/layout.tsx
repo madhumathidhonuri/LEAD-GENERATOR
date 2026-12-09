@@ -4,6 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { FloatingContactButtons } from "@/components/floating-contact";
+import { Analytics } from "@/components/analytics";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -26,6 +27,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <NextIntlClientProvider messages={messages}>
       {children}
       <FloatingContactButtons />
+      <Analytics />
     </NextIntlClientProvider>
   );
 }

@@ -47,6 +47,15 @@ export const leadSchema = z.object({
   calculator_inputs: calculatorInputsSchema.optional(),
   // Signed token returned by /api/otp/verify — proves the phone was verified.
   otpToken: z.string().min(20).max(500),
+  // Consent to be contacted (required, India DPDP Act). Accepts the
+  // checkbox's "true"/"on" string from FormData as well as boolean true.
+  consent: z.preprocess(
+    (v) => v === true || v === "true" || v === "on",
+    z.literal(true, { error: "Consent is required" }),
+  ),
+  // Ad click IDs for attribution
+  gclid: utmField,
+  fbclid: utmField,
   // Honeypot — real users never see/fill this field. Any value trips the
   // spam check in the route handler (which returns fake success).
   website: z.string().max(200).optional(),

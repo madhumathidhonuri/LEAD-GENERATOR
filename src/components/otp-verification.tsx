@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * Shared OTP flow for public forms:
@@ -34,6 +35,7 @@ export function useOtp() {
       if (res.ok) {
         setSent(true);
         setCooldownLeft(30);
+        trackEvent("otp_sent");
         return true;
       }
       setError(body?.error ?? "Could not send code.");
@@ -58,6 +60,7 @@ export function useOtp() {
       const body = await res.json().catch(() => null);
       if (res.ok && body?.verificationToken) {
         setToken(body.verificationToken);
+        trackEvent("otp_verified");
         return true;
       }
       setError(body?.error ?? "Verification failed.");

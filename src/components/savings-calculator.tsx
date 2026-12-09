@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { useTranslations } from "next-intl";
 import { estimateSavings } from "@/lib/calculator";
 import { VEHICLE_TYPES, STATES } from "@/lib/lead-schema";
@@ -29,6 +30,14 @@ export function SavingsCalculator() {
     monthlyFuelSpendPerVehicle: fuelSpend || siteConfig.calculator.defaultMonthlyFuelSpend,
   };
   const estimate = estimateSavings(inputs);
+  const calcTracked = useRef(false);
+
+  function trackCalcOnce() {
+    if (!calcTracked.current) {
+      calcTracked.current = true;
+      trackEvent("calculator_used", { vehicles: vehicleCount, type: vehicleType });
+    }
+  }
 
   async function onGateSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -54,6 +63,15 @@ export function SavingsCalculator() {
       sessionStorage.getItem("ft_landing_page") ??
       window.location.pathname + window.location.search;
 
+    const clickIds: Record<string, string> = {};
+    for (const k of ["gclid", "fbclid"]) {
+      const v = params.get(k) ?? sessionStorage.getItem(`ft_${k}`);
+      if (v) {
+        clickIds[k] = v;
+        sessionStorage.setItem(`ft_${k}`, v);
+      }
+    }
+
     try {
       const res = await fetch("/api/leads", {
         method: "POST",
@@ -66,10 +84,15 @@ export function SavingsCalculator() {
           calculator_inputs: inputs,
           landing_page: landing,
           otpToken: otp.token,
+          consent: data.consent === "true" || data.consent === "on",
+          ...clickIds,
           ...utm,
         }),
       });
-      if (res.ok) setSubmitted(true);
+      if (res.ok) {
+        trackEvent("lead_submitted", { source: "calculator" });
+        setSubmitted(true);
+      }
       else setStatus("error");
     } catch {
       setStatus("error");
@@ -94,7 +117,10 @@ export function SavingsCalculator() {
             min={1}
             max={10000}
             value={vehicleCount}
-            onChange={(e) => setVehicleCount(Math.max(0, Number(e.target.value) || 0))}
+            onChange={(e) => {
+              setVehicleCount(Math.max(0, Number(e.target.value) || 0));
+              trackCalcOnce();
+            }}
             className={inputCls}
           />
         </div>
@@ -105,7 +131,10 @@ export function SavingsCalculator() {
           <select
             id="calc-type"
             value={vehicleType}
-            onChange={(e) => setVehicleType(e.target.value)}
+            onChange={(e) => {
+              setVehicleType(e.target.value);
+              trackCalcOnce();
+            }}
             className={inputCls}
           >
             {VEHICLE_TYPES.map((v) => (
@@ -125,7 +154,10 @@ export function SavingsCalculator() {
             min={0}
             step={500}
             value={fuelSpend}
-            onChange={(e) => setFuelSpend(Math.max(0, Number(e.target.value) || 0))}
+            onChange={(e) => {
+              setFuelSpend(Math.max(0, Number(e.target.value) || 0));
+              trackCalcOnce();
+            }}
             className={inputCls}
           />
         </div>
@@ -250,6 +282,27 @@ export function SavingsCalculator() {
               ✓ {tf("otp.verified")}
             </p>
           )}
+
+          {/* Consent (required) */}
+          <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-slate-600 sm:col-span-3">
+            <input
+              type="checkbox"
+              name="consent"
+              value="true"
+              required
+              className="mt-0.5 accent-blue-700"
+            />
+            <span>
+              {tf("consent")}{" "}
+              <a href="/en/privacy" target="_blank" className="text-blue-700 underline">
+                {tf("privacyLink")}
+              </a>{" "}
+              ·{" "}
+              <a href="/en/terms" target="_blank" className="text-blue-700 underline">
+                {tf("termsLink")}
+              </a>
+            </span>
+          </label>
 
           {status === "error" && (
             <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 sm:col-span-3">

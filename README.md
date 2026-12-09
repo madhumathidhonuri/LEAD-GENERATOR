@@ -26,12 +26,16 @@ src/
       areas/[slug]/          # 9 location pages (3 states + 6 cities)
       savings/               # fuel-savings calculator
     api/leads/route.ts       # POST — zod, honeypot, rate limit, OTP verify,
-                             # assignment + notifications
+                             # consent, assignment + notifications
     api/otp/send|verify/     # OTP issue/verify endpoints (fail-closed limits)
+    api/cron/process-notifications/  # Vercel Cron: queue drain + stale-New alerts
+    api/health/              # GET — liveness + DB connectivity
+    api/admin/leads/[id]/    # DELETE — admin data-erasure + audit_log
     admin/
       login/page.tsx         # staff sign-in
       page.tsx               # kanban pipeline + filters + CSV export
       leads/[id]/            # lead detail: status, notes, follow-ups, call/WhatsApp
+      reports/               # leads/day, source, state/city, campaign, funnel
       settings/              # admin: staff coverage + notification prefs
   components/                # site-header, lead-form (+OTP), savings-calculator,
                              # kanban-board, lead-detail, coverage-manager,
@@ -41,13 +45,16 @@ src/
     otp/                     # core (pure), providers (mock/msg91/twilio),
                              # token (HMAC), service (DB orchestration)
     assignment.ts            # coverage-based round-robin auto-assignment
-    notify/                  # whatsapp/sms/email providers + retry + log
+    notify/                  # whatsapp/sms/email providers + durable queue
     site-config.ts           # company name, phone, WhatsApp, savings %, address
     locations.ts             # area-page config — add a city = one entry
     products.ts              # product-page config
     calculator.ts            # pure savings-estimate logic (unit-tested)
     lead-schema.ts           # zod schema + shared enums (unit-tested)
     rate-limit.ts            # supabase | memory provider
+    reports.ts               # pure report aggregation (unit-tested)
+    analytics.ts             # GA4/Meta Pixel event helper (client)
+    log.ts                   # structured JSON logging
     seo.ts                   # hreflang alternates helper
     supabase/                # browser / server (session) / service-role clients
   messages/                  # en.json, te.json, ta.json
@@ -57,11 +64,13 @@ supabase/
   migrations/0002_*.sql      # lead attribution columns, rate_limits table + RPC
   migrations/0003_*.sql      # OTP codes, staff coverage, notification log,
                              # verified_at, sales-scoped RLS
+  migrations/0004_*.sql      # consent, gclid/fbclid, notification_queue,
+                             # audit_log, new_alerted_at
   seed.sql                   # fake sample leads
   config.toml
 scripts/
   create-admin.mjs           # one-time admin user creation
-tests/                       # vitest: calculator + lead-schema
+tests/                       # vitest unit tests + tests/integration (opt-in)
 translations-review.md       # strings needing native te/ta review
 ```
 
@@ -91,6 +100,8 @@ supabase db execute --file supabase/seed.sql   # optional sample data
 
 Or open **SQL Editor** in the dashboard and run, in order:
 `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_attribution_and_rate_limits.sql`,
+`supabase/migrations/0003_otp_assignment_notifications.sql`,
+`supabase/migrations/0004_launch.sql`,
 then `supabase/seed.sql`.
 
 > The migration enables RLS and adds `leads`, `lead_notes`, `lead_followups`
@@ -111,6 +122,11 @@ Fill in:
 | `SUPABASE_SERVICE_ROLE_KEY`     | Supabase → Settings → API | **server-only, never expose** |
 | `NEXT_PUBLIC_SITE_URL`          | your production domain    | sitemap, canonicals, JSON-LD  |
 | `RATE_LIMIT_PROVIDER`           | `supabase` or `memory`    | see "Rate limiting" below     |
+| `OTP_PROVIDER` + keys           | see `.env.example`        | mock/msg91/twilio             |
+| `NOTIFY_*_PROVIDER` + keys      | see `.env.example`        | WhatsApp/SMS/email            |
+| `NEXT_PUBLIC_GA_ID`             | GA4 admin                 | optional analytics            |
+| `NEXT_PUBLIC_META_PIXEL_ID`     | Meta Events Manager       | optional pixel                |
+| `CRON_SECRET`                   | any random string         | protects `/api/cron/*`        |
 
 ### 5. Create the first admin user
 
@@ -209,14 +225,79 @@ npm test         # vitest unit tests
 npx prettier --write .   # format
 ```
 
+## Consent, legal & data erasure (Phase 4)
+
+- Every public form requires a **consent checkbox** (phone/SMS/WhatsApp
+  contact). Leads store `consent_given_at` + `consent_version`.
+- `/en|te|ta/privacy` and `/en|te|ta/terms` ship **placeholder text marked
+  DRAFT** — have a lawyer review before launch (te/ta are English fallbacks).
+- **Data erasure:** admins can delete a lead from `/admin/leads/[id]` —
+  notes, follow-ups and queued notifications cascade; an `audit_log` row
+  records who deleted what.
+
+## Reliability
+
+- **Durable notifications:** `enqueueNotifications` writes to
+  `notification_queue`; `GET /api/cron/process-notifications` (Vercel Cron,
+  every 5 min via `vercel.json`) delivers with exponential backoff
+  (2^n minutes, max 5 attempts). Set `CRON_SECRET` — Vercel sends it as a
+  Bearer token.
+- The same cron alerts the assignee **and** admin about leads still `new`
+  after 15 minutes (once per lead, `new_alerted_at`).
+- `GET /api/health` reports DB connectivity for uptime monitors.
+- Server code logs structured JSON via `src/lib/log.ts` (`logEvent`).
+
+## Conversion tracking
+
+Set `NEXT_PUBLIC_GA_ID` (GA4) and/or `NEXT_PUBLIC_META_PIXEL_ID` to load the
+tags. Tracked events: `form_started`, `otp_sent`, `otp_verified`,
+`lead_submitted`, `calculator_used`, `call_click`, `whatsapp_click`.
+`gclid`/`fbclid` + UTM params are captured on first landing and stored on the
+lead for ad attribution.
+
+## Integration tests
+
+`tests/integration/supabase.test.ts` exercises real RLS (sales scoping),
+anon denial and the `rate_limit_hit` RPC. It **skips** unless these are set:
+
+```bash
+supabase start                 # needs Docker
+supabase db reset              # applies migrations
+supabase status                # copy the local keys
+export SUPABASE_INTEGRATION_URL=http://127.0.0.1:54321
+export SUPABASE_INTEGRATION_ANON_KEY=...
+export SUPABASE_INTEGRATION_SERVICE_ROLE_KEY=...
+npm test
+```
+
 ## Deploying to Vercel
 
 1. Push this repo to GitHub/GitLab.
 2. Import the project in Vercel — framework preset **Next.js** is auto-detected.
-3. Add the three env vars from `.env.example` in **Project → Settings →
+3. Add **all** env vars from `.env.example` in **Project → Settings →
    Environment Variables** (`SUPABASE_SERVICE_ROLE_KEY` must stay server-only).
-4. Deploy. Set the Supabase Auth **Site URL** and redirect URLs to your
-   production domain.
+   At minimum: Supabase URL/keys, `NEXT_PUBLIC_SITE_URL`, `OTP_PROVIDER=mock`
+   until a real provider is configured, `CRON_SECRET=<random>`.
+4. Deploy. `vercel.json` already schedules the notification cron.
+5. In Supabase: set **Authentication → URL Configuration → Site URL** and add
+   the production domain to redirect URLs; enable the Realtime publication
+   (already in migrations).
+6. Attach your custom domain in **Project → Settings → Domains**; update
+   `NEXT_PUBLIC_SITE_URL` and redeploy.
+
+### Pre-launch checklist
+
+- [ ] All 4 migrations applied to the production Supabase project
+- [ ] First admin created (`node scripts/create-admin.mjs`), staff + coverage set
+- [ ] `OTP_PROVIDER` switched from `mock` to msg91/twilio; test a real OTP
+- [ ] `NOTIFY_*_PROVIDER` configured for at least email or WhatsApp; send a test lead
+- [ ] `CRON_SECRET` set; confirm `/api/cron/process-notifications` returns 200 in Vercel logs
+- [ ] GA4/Meta Pixel IDs set; verify events in GA4 DebugView / Meta Test Events
+- [ ] Privacy Policy + Terms reviewed by a lawyer; `[DATE]` placeholders filled
+- [ ] `translations-review.md` items reviewed by native te/ta speakers
+- [ ] `NEXT_PUBLIC_SITE_URL` = production domain; sitemap/robots return 200
+- [ ] `/api/health` returns `{"status":"ok"}`
+- [ ] Turnstile keys set if bot traffic becomes a problem
 
 ## Notes & decisions
 

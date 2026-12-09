@@ -25,7 +25,7 @@
   },
   "benefits": {
     "title": "Why FleetTrack?",
-    "subtitle": "Built for Indian fleet owners, transporters and businesses that can\u2019t afford downtime.",
+    "subtitle": "Built for Indian fleet owners, transporters and businesses that can’t afford downtime.",
     "items": [
       {
         "title": "Real-time GPS tracking",
@@ -59,17 +59,29 @@
     "gps": {
       "name": "GPS Vehicle Tracker",
       "desc": "4G real-time tracker with ignition detection, harsh-driving alerts and long battery backup.",
-      "points": ["Live tracking every 10 seconds", "Geofence alerts", "1-year warranty"]
+      "points": [
+        "Live tracking every 10 seconds",
+        "Geofence alerts",
+        "1-year warranty"
+      ]
     },
     "fuel": {
       "name": "Fuel Level Sensor",
       "desc": "Ultrasonic fuel sensor that syncs with the tracker to show exact fuel levels and detect theft.",
-      "points": ["±1% accuracy", "Fuel-fill & drain alerts", "Works with any tank"]
+      "points": [
+        "±1% accuracy",
+        "Fuel-fill & drain alerts",
+        "Works with any tank"
+      ]
     },
     "combo": {
       "name": "Fleet Combo Kit",
       "desc": "Tracker + fuel sensor + dashboard plan — the complete package for fleets and transporters.",
-      "points": ["Everything in both", "Fleet reports & analytics", "Priority support"]
+      "points": [
+        "Everything in both",
+        "Fleet reports & analytics",
+        "Priority support"
+      ]
     }
   },
   "faq": {
@@ -144,7 +156,10 @@
         "fuel-sensor": "Fuel Sensor",
         "both": "Both (Combo)"
       }
-    }
+    },
+    "consent": "I agree to be contacted by phone, SMS and WhatsApp about my enquiry.",
+    "privacyLink": "Privacy Policy",
+    "termsLink": "Terms"
   },
   "footer": {
     "tagline": "GPS trackers and fuel sensors — sold, installed and supported across South India.",
@@ -316,5 +331,73 @@
   "common": {
     "call": "Call us",
     "whatsapp": "WhatsApp us"
+  },
+  "legal": {
+    "privacy": {
+      "title": "Privacy Policy",
+      "metaDescription": "How FleetTrack collects, uses and protects your personal data.",
+      "lastUpdated": "Last updated: [DATE — to be confirmed]",
+      "draftNotice": "DRAFT — This page contains placeholder text and must be reviewed and approved by a qualified lawyer before launch.",
+      "intro": "This Privacy Policy explains what information FleetTrack collects when you use our website or request our services, and how we use it. It applies to the states of Telangana, Tamil Nadu and Andhra Pradesh, India.",
+      "sections": [
+        {
+          "heading": "Information we collect",
+          "body": "We collect the details you submit through our forms: your name, phone number, city, state, vehicle details and product interest. We also collect technical data such as pages visited and UTM campaign parameters to understand how you found us."
+        },
+        {
+          "heading": "How we use your information",
+          "body": "We use your information to contact you about your enquiry, provide quotes and install GPS trackers and fuel sensors, and to improve our services. With your consent, we may contact you by phone call, SMS and WhatsApp."
+        },
+        {
+          "heading": "Legal basis (India)",
+          "body": "Under the Digital Personal Data Protection Act, 2023, we process your personal data based on your consent and for legitimate uses connected to providing our services. You may withdraw consent at any time by contacting us."
+        },
+        {
+          "heading": "Sharing of data",
+          "body": "We do not sell your personal data. We share it only with service providers who help us operate (for example SMS/WhatsApp delivery providers and our internal sales team). We may disclose data if required by law."
+        },
+        {
+          "heading": "Data retention and security",
+          "body": "We retain your enquiry data for as long as needed to serve you and meet legal obligations. We use reasonable technical and organisational measures to protect your data."
+        },
+        {
+          "heading": "Your rights",
+          "body": "You may request access to, correction of, or deletion of your personal data, and you may withdraw consent. Contact us at the details below and we will respond within a reasonable time."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "metaDescription": "Terms governing use of the FleetTrack website and services.",
+      "lastUpdated": "Last updated: [DATE — to be confirmed]",
+      "draftNotice": "DRAFT — This page contains placeholder text and must be reviewed and approved by a qualified lawyer before launch.",
+      "intro": "These Terms govern your use of the FleetTrack website and the GPS tracker and fuel sensor products and services we provide. By using the site or submitting an enquiry, you agree to these terms.",
+      "sections": [
+        {
+          "heading": "Our services",
+          "body": "FleetTrack sells and installs GPS vehicle trackers and fuel sensors for commercial fleets in Telangana, Tamil Nadu and Andhra Pradesh. Quotes, pricing and installation timelines are confirmed separately for each customer."
+        },
+        {
+          "heading": "Enquiries and callbacks",
+          "body": "When you submit an enquiry you consent to being contacted by phone, SMS or WhatsApp. Response times are targets, not guarantees."
+        },
+        {
+          "heading": "Website content",
+          "body": "Information on this website — including savings estimates — is provided for general guidance only and does not constitute a guarantee of results. Product specifications may change."
+        },
+        {
+          "heading": "Acceptable use",
+          "body": "You agree not to misuse the website, submit false information, or use the site for any unlawful purpose."
+        },
+        {
+          "heading": "Limitation of liability",
+          "body": "To the extent permitted by law, FleetTrack is not liable for indirect or consequential losses arising from use of the website or services. Our liability for services is governed by the separate service agreement."
+        },
+        {
+          "heading": "Governing law",
+          "body": "These terms are governed by the laws of India. Disputes will be subject to the jurisdiction of the courts of [CITY/STATE — to be confirmed]."
+        }
+      ]
+    }
   }
 }

@@ -10,6 +10,7 @@ const valid = {
   vehicleCount: "5",
   productInterest: "both",
   otpToken: "dGVzdHBheWxvYWQxMjM.c2lnbmF0dXJlMTIz",
+  consent: "true",
 };
 
 describe("leadSchema", () => {
@@ -52,6 +53,13 @@ describe("leadSchema", () => {
 
   it("allows a honeypot value through schema (route fakes success)", () => {
     expect(leadSchema.safeParse({ ...valid, website: "spam.com" }).success).toBe(true);
+  });
+
+  it("rejects missing consent", () => {
+    const { consent: _c, ...noConsent } = valid;
+    expect(leadSchema.safeParse(noConsent).success).toBe(false);
+    expect(leadSchema.safeParse({ ...valid, consent: false }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...valid, consent: true }).success).toBe(true);
   });
 
   it("rejects short names", () => {

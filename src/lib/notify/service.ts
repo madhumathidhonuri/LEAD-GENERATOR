@@ -1,9 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/service";
-import { getNotifier, type NotifyChannel, type NotificationMessage } from "./providers";
+import { getNotifier, type NotifyChannel } from "./providers";
 import { siteConfig } from "@/lib/site-config";
-
-const MAX_ATTEMPTS = 3;
-const RETRY_DELAY_MS = 1000;
+import { logEvent } from "@/lib/log";
 
 export interface NotifiableLead {
   id: string;
@@ -22,9 +20,9 @@ interface ProfilePrefs {
   email?: boolean;
 }
 
-function buildMessage(lead: NotifiableLead, channel: NotifyChannel): NotificationMessage {
+export function leadMessageBody(lead: NotifiableLead): string {
   const adminUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/admin/leads/${lead.id}`;
-  const body = [
+  return [
     `New lead: ${lead.name}`,
     `Phone: ${lead.phone}`,
     `Location: ${lead.city}, ${lead.state}`,
@@ -32,57 +30,14 @@ function buildMessage(lead: NotifiableLead, channel: NotifyChannel): Notificatio
     `Interest: ${lead.product_interest}`,
     `View: ${adminUrl}`,
   ].join("\n");
-
-  return {
-    channel,
-    to: "", // filled by caller per channel
-    body,
-    subject: `New ${siteConfig.companyName} lead: ${lead.name}`,
-  };
-}
-
-async function sendWithRetry(msg: NotificationMessage): Promise<void> {
-  let lastErr: unknown;
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    try {
-      await getNotifier(msg.channel).send(msg);
-      return;
-    } catch (err) {
-      lastErr = err;
-      if (attempt < MAX_ATTEMPTS) {
-        await new Promise((r) => setTimeout(r, RETRY_DELAY_MS * attempt));
-      }
-    }
-  }
-  throw lastErr;
-}
-
-async function logNotification(entry: {
-  lead_id: string;
-  channel: string;
-  provider: string;
-  recipient: string;
-  status: "sent" | "failed";
-  attempts: number;
-  last_error?: string;
-}) {
-  const supabase = createServiceClient();
-  await supabase.from("notification_log").insert({
-    lead_id: entry.lead_id,
-    channel: entry.channel,
-    provider: entry.provider,
-    recipient: entry.recipient,
-    status: entry.status,
-    attempts: entry.attempts,
-    last_error: entry.last_error ?? null,
-  });
 }
 
 /**
- * Notify the assigned staff member on their enabled channels.
- * NEVER throws — failures are logged to notification_log.
+ * Enqueue notifications for the assignee's enabled channels.
+ * Durable: rows sit in notification_queue until the cron route delivers them.
+ * NEVER throws — failures are logged, the lead save is unaffected.
  */
-export async function notifyAssignee(
+export async function enqueueNotifications(
   lead: NotifiableLead,
   assignee: {
     id: string;
@@ -92,6 +47,8 @@ export async function notifyAssignee(
   },
 ): Promise<void> {
   const prefs = assignee.notification_prefs ?? {};
+  const body = leadMessageBody(lead);
+  const supabase = createServiceClient();
 
   const channels: { channel: NotifyChannel; to: string | null }[] = [
     { channel: "whatsapp", to: assignee.phone },
@@ -99,32 +56,35 @@ export async function notifyAssignee(
     { channel: "email", to: assignee.email },
   ];
 
-  for (const { channel, to } of channels) {
-    if (prefs[channel as keyof ProfilePrefs] === false) continue; // opt-out
-    if (!to) continue;
+  const rows = channels
+    .filter(({ channel, to }) => to && prefs[channel as keyof ProfilePrefs] !== false)
+    .map(({ channel, to }) => ({
+      lead_id: lead.id,
+      channel,
+      provider: getNotifier(channel).name,
+      recipient: to!,
+      payload: {
+        to: to!,
+        body,
+        subject: `New ${siteConfig.companyName} lead: ${lead.name}`,
+      },
+    }));
 
-    const msg = { ...buildMessage(lead, channel), to };
-    try {
-      await sendWithRetry(msg);
-      await logNotification({
+  if (rows.length === 0) return;
+
+  const { error } = await supabase.from("notification_queue").insert(rows);
+  if (error) {
+    logEvent("error", "notify.enqueue_failed", { error: error.message, leadId: lead.id });
+    await supabase.from("notification_log").insert(
+      rows.map((r) => ({
         lead_id: lead.id,
-        channel,
-        provider: getNotifier(channel).name,
-        recipient: to,
-        status: "sent",
-        attempts: MAX_ATTEMPTS,
-      });
-    } catch (err) {
-      console.error(`Notification ${channel} failed for lead ${lead.id}:`, err);
-      await logNotification({
-        lead_id: lead.id,
-        channel,
-        provider: getNotifier(channel).name,
-        recipient: to,
+        channel: r.channel,
+        provider: r.provider,
+        recipient: r.recipient,
         status: "failed",
-        attempts: MAX_ATTEMPTS,
-        last_error: err instanceof Error ? err.message : String(err),
-      }).catch((e) => console.error("Failed to write notification_log:", e));
-    }
+        attempts: 0,
+        last_error: `enqueue failed: ${error.message}`,
+      })),
+    );
   }
 }

@@ -1,13 +1,17 @@
+"use client";
+
 import { siteConfig } from "@/lib/site-config";
+import { trackEvent } from "@/lib/analytics";
 
 export function FloatingContactButtons() {
   return (
-    <div className="fixed right-4 bottom-4 z-40 flex flex-col gap-3">
+    <div className="fixed bottom-4 right-4 z-40 flex flex-col gap-3">
       <a
         href={siteConfig.whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
+        onClick={() => trackEvent("whatsapp_click", { location: "floating" })}
         className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105"
       >
         <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden>
@@ -17,6 +21,7 @@ export function FloatingContactButtons() {
       <a
         href={siteConfig.phoneHref}
         aria-label={`Call ${siteConfig.phone}`}
+        onClick={() => trackEvent("call_click", { location: "floating" })}
         className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg transition hover:scale-105"
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>

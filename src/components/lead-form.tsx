@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { STATES, VEHICLE_TYPES, PRODUCT_INTERESTS } from "@/lib/lead-schema";
 import type { LeadInput } from "@/lib/lead-schema";
 import { useOtp } from "@/components/otp-verification";
+import { trackEvent } from "@/lib/analytics";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -17,7 +18,15 @@ export interface LeadFormProps {
   extraPayload?: Record<string, unknown>;
 }
 
-const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
+const UTM_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "gclid",
+  "fbclid",
+] as const;
 const LANDING_KEY = "ft_landing_page";
 
 /** Capture UTMs + first landing page URL once per session. */
@@ -34,6 +43,15 @@ function useAttribution() {
     for (const key of UTM_KEYS) {
       const v = params.get(key);
       if (v) data[key] = v.slice(0, 200);
+    }
+    // Persist click IDs too — they may arrive on an earlier page in the session.
+    for (const key of ["gclid", "fbclid"] as const) {
+      if (!data[key]) {
+        const stored = sessionStorage.getItem(`ft_${key}`);
+        if (stored) data[key] = stored;
+      } else {
+        sessionStorage.setItem(`ft_${key}`, data[key]);
+      }
     }
 
     let landing = sessionStorage.getItem(LANDING_KEY);
@@ -90,6 +108,7 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
       });
 
       if (res.ok) {
+        trackEvent("lead_submitted", { source: source ?? "website" });
         setStatus("success");
         form.reset();
         otp.reset();
@@ -104,6 +123,15 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
     } catch {
       setErrorMsg(t("error"));
       setStatus("error");
+    }
+  }
+
+  const [startedTracked, setStartedTracked] = useState(false);
+
+  function onFormFocus() {
+    if (!startedTracked) {
+      setStartedTracked(true);
+      trackEvent("form_started", { source: source ?? "website" });
     }
   }
 
@@ -134,7 +162,12 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
       <h2 className="text-2xl font-bold tracking-tight">{t("title")}</h2>
       <p className="mt-2 text-sm text-slate-600">{t("subtitle")}</p>
 
-      <form ref={formRef} onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+      <form
+        ref={formRef}
+        onSubmit={onSubmit}
+        onFocus={onFormFocus}
+        className="mt-6 grid gap-4 sm:grid-cols-2"
+      >
         {/* Honeypot — hidden from real users */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor="website">Website</label>
@@ -305,6 +338,21 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
             ✓ {t("otp.verified")}
           </p>
         )}
+
+        {/* Consent (required) */}
+        <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-slate-600 sm:col-span-2">
+          <input type="checkbox" name="consent" value="true" required className="mt-0.5 accent-blue-700" />
+          <span>
+            {t("consent")}{" "}
+            <a href="/en/privacy" target="_blank" className="text-blue-700 underline">
+              {t("privacyLink")}
+            </a>{" "}
+            ·{" "}
+            <a href="/en/terms" target="_blank" className="text-blue-700 underline">
+              {t("termsLink")}
+            </a>
+          </span>
+        </label>
 
         {status === "error" && (
           <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 sm:col-span-2">

@@ -48,3 +48,11 @@ Caveats specific to these:
 - `form.otp.*` — OTP send/verify/resend strings (en/te/ta). Verify the
   Telugu/Tamil phrasing for "verification code" matches SMS wording your
   provider template will actually send.
+
+## Phase 4 additions
+
+- `form.consent`, `form.privacyLink`, `form.termsLink` — consent checkbox copy.
+- `legal.privacy.*` and `legal.terms.*` — **the te/ta files currently contain
+  the ENGLISH text** (only titles are translated). These pages are marked
+  DRAFT and MUST be professionally translated AND lawyer-reviewed before
+  launch; do not ship English legal text under a Telugu/Tamil URL.

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { LEAD_STATUSES } from "@/lib/lead-schema";
+import { trackEvent } from "@/lib/analytics";
 
 type Lead = Record<string, unknown> & {
   id: string;
@@ -45,6 +47,8 @@ export function LeadDetail({ leadId }: { leadId: string }) {
   const [fuDate, setFuDate] = useState("");
   const [fuNote, setFuNote] = useState("");
   const [me, setMe] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const supabase = createClient();
@@ -146,6 +150,19 @@ export function LeadDetail({ leadId }: { leadId: string }) {
     setFollowups((p) => p.map((x) => (x.id === f.id ? { ...x, done: !x.done } : x)));
   }
 
+  const myRole = profiles.find((p) => p.id === me)?.role;
+
+  async function deleteLead() {
+    if (!window.confirm("Delete this lead and all its notes? This cannot be undone.")) return;
+    setDeleting(true);
+    const res = await fetch(`/api/admin/leads/${leadId}`, { method: "DELETE" });
+    if (res.ok) router.push("/admin");
+    else {
+      alert("Delete failed.");
+      setDeleting(false);
+    }
+  }
+
   const field = (label: string, value: React.ReactNode) => (
     <div>
       <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">{label}</dt>
@@ -189,6 +206,7 @@ export function LeadDetail({ leadId }: { leadId: string }) {
           <div className="mt-5 flex flex-wrap gap-2">
             <a
               href={`tel:${lead.phone}`}
+              onClick={() => trackEvent("call_click", { location: "admin" })}
               className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500"
             >
               📞 Call
@@ -197,10 +215,20 @@ export function LeadDetail({ leadId }: { leadId: string }) {
               href={`https://wa.me/${waDigits}`}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("whatsapp_click", { location: "admin" })}
               className="rounded-lg bg-[#25D366] px-4 py-2 text-sm font-semibold text-white hover:brightness-95"
             >
               WhatsApp
             </a>
+            {myRole === "admin" && (
+              <button
+                onClick={deleteLead}
+                disabled={deleting}
+                className="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+              >
+                {deleting ? "Deleting…" : "Delete lead"}
+              </button>
+            )}
           </div>
         </section>
 

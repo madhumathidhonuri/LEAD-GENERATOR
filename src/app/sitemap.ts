@@ -6,7 +6,7 @@ import { PRODUCT_PAGES } from "@/lib/products";
 const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPaths = ["", "/savings"];
+  const staticPaths = ["", "/savings", "/privacy", "/terms"];
   const urls: MetadataRoute.Sitemap = [];
 
   for (const locale of routing.locales) {

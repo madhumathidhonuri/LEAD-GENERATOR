@@ -5,7 +5,8 @@ import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { verifyToken } from "@/lib/otp/token";
 import { normalizeIndianPhone } from "@/lib/otp/core";
 import { assignLead } from "@/lib/assignment";
-import { notifyAssignee } from "@/lib/notify/service";
+import { enqueueNotifications } from "@/lib/notify/service";
+import { logEvent } from "@/lib/log";
 
 const EMPTY_TO_NULL = (v: string | undefined) => (v ? v : null);
 
@@ -67,19 +68,23 @@ export async function POST(request: Request) {
       source: d.source ?? "website",
       verified_at: new Date().toISOString(),
       phone_verified: true,
+      consent_given_at: new Date().toISOString(),
+      consent_version: "v1",
       utm_source: EMPTY_TO_NULL(d.utm_source),
       utm_medium: EMPTY_TO_NULL(d.utm_medium),
       utm_campaign: EMPTY_TO_NULL(d.utm_campaign),
       utm_term: EMPTY_TO_NULL(d.utm_term),
       utm_content: EMPTY_TO_NULL(d.utm_content),
       landing_page: EMPTY_TO_NULL(d.landing_page),
+      gclid: EMPTY_TO_NULL(d.gclid),
+      fbclid: EMPTY_TO_NULL(d.fbclid),
       calculator_inputs: d.calculator_inputs ?? null,
     })
     .select("id, name, phone, city, state, vehicle_type, vehicle_count, product_interest")
     .single();
 
   if (error || !inserted) {
-    console.error("Failed to insert lead:", error);
+    logEvent("error", "leads.insert_failed", { error: error.message });
     return NextResponse.json({ error: "Could not save your request." }, { status: 500 });
   }
 
@@ -103,7 +108,7 @@ export async function POST(request: Request) {
       ]);
 
       if (profile) {
-        await notifyAssignee(inserted, {
+        await enqueueNotifications(inserted, {
           id: profile.id,
           email: authUser?.user?.email ?? null,
           phone: profile.phone,
@@ -112,7 +117,7 @@ export async function POST(request: Request) {
       }
     }
   } catch (err) {
-    console.error("Assignment/notification failed for lead", inserted.id, err);
+    logEvent("error", "leads.post_save_failed", { leadId: inserted.id, error: String(err) });
   }
 
   return NextResponse.json({ ok: true }, { status: 201 });

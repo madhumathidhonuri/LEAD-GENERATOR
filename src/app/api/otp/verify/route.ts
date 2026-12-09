@@ -3,6 +3,7 @@ import { z } from "zod";
 import { normalizeIndianPhone } from "@/lib/otp/core";
 import { verifyOtp, OtpError } from "@/lib/otp/service";
 import { checkRateLimitStrict, clientIp } from "@/lib/rate-limit";
+import { logEvent } from "@/lib/log";
 
 const bodySchema = z.object({
   phone: z.string().trim().min(10).max(20),
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
       );
     }
   } catch (err) {
-    console.error("OTP verify rate limit failed:", err);
+    logEvent("error", "otp.verify_rate_limit_error", { error: String(err) });
     return NextResponse.json({ error: "Service unavailable. Please try again." }, { status: 503 });
   }
 
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
       const status = err.code === "invalid_phone" ? 422 : 400;
       return NextResponse.json({ error: err.message, code: err.code }, { status });
     }
-    console.error("OTP verify error:", err);
+    logEvent("error", "otp.verify_failed", { error: String(err) });
     return NextResponse.json({ error: "Verification failed." }, { status: 500 });
   }
 }

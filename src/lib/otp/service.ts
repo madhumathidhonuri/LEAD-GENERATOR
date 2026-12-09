@@ -11,6 +11,7 @@ import {
 } from "./core";
 import { getOtpProvider } from "./providers";
 import { createVerificationToken } from "./token";
+import { logEvent } from "@/lib/log";
 
 const supabase = () => createServiceClient();
 
@@ -81,7 +82,7 @@ export async function sendOtp(phoneRaw: string, ip: string): Promise<void> {
   try {
     await getOtpProvider().send(phone, code);
   } catch (err) {
-    console.error("OTP provider send failed:", err);
+    logEvent("error", "otp.provider_send_failed", { error: String(err) });
     throw new OtpError("send_failed", "Could not send the code. Please try again.");
   }
 }

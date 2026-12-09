@@ -1,4 +1,5 @@
 import { createServiceClient } from "./supabase/service";
+import { logEvent } from "./log";
 
 /**
  * Rate limiting with two providers:
@@ -57,7 +58,7 @@ async function supabaseRateLimit(key: string): Promise<RateLimitResult> {
 
   if (error) {
     // Fail open but log — availability beats strict limiting for a contact form.
-    console.error("rate_limit_hit failed:", error.message);
+    logEvent("error", "rate_limit.hit_failed", { error: error.message });
     return { allowed: true, retryAfterSeconds: 0 };
   }
 
