@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "title": "FleetTrack — తెలంగాణ,rectangle tamil nadu & ఆంధ్రప్రదేశ్‌లో GPS ట్రాకర్లు & ఇంధన సెన్సార్లు",
+    "description": "తెలంగాణ,rectangle tamil nadu మరియు ఆంధ్రప్రదేశ్ అంతటా GPS వాహన ట్రాకర్లు మరియు ఇంధన సెన్సార్లు కొనుగోలు చేయండి, ఇన్‌స్టాల్ చేయించండి. రియల్-టైమ్ ట్రాకింగ్, ఇంధన దొంగతన అలర్ట్‌లు మరియు reportలు."
+  },
+  "nav": {
+    "benefits": "లాభాలు",
+    "products": "ఉత్పత్తులు",
+    "faq": "తరచుగా అడిగే ప్రశ్నలు",
+    "contact": "సంప్రదించండి",
+    "cta": "ధర అడగండి",
+    "admin": "అడ్మిన్"
+  },
+  "hero": {
+    "badge": "TS · TN · AP&porku podumpudu",
+    "title": "మీ వాహనాలను ఎప్పుడూ కోల్పోకండి",
+    "subtitle": "తెలంగాణ,rectangle tamil nadu మరియు ఆంధ్రప్రదేశ్ అంతటా GPS ట్రాకర్లు మరియు ఇంధన సెన్సార్లు — Braga, install, support.",
+    "primaryCta": "Free Quote అడగండి",
+    "secondaryCta": "ఉత్పత్తులు చూడండి",
+    "stats": {
+      "vehicles": "ట్రాక్ చేసిన వాహనాలు",
+      "states": "కవర్ చేసిన రాష్ట్రాలు",
+      "support": "స్థానిక మద్దతు"
+    }
+  },
+  "benefits": {
+    "title": "ఇప్పుడు FleetTrack ఎందుకు?",
+    "subtitle": "భారతీయ ఫ్లీట్ యజమానులు, రవాణా మాత్రమే mazdoor businesses ki — downtime kadha.",
+    "items": [
+      {
+        "title": "Real-time GPS tracking",
+        "text": "ప్రతి వాహనం యొక్క live location — web మరియు mobile lo kuda."
+      },
+      {
+        "title": "Fuel theft & mileage alerts",
+        "text": "Vidhanai fuel drops, idling, route deviations ki immediate alerts."
+      },
+      {
+        "title": "Fuel sensor integration",
+        "text": "Fuel levels ni mukhyanga ga monitor cheyya — pilferage ni mundu theerchadaniki."
+      },
+      {
+        "title": "Local installation & support",
+        "text": "మీ city lo certified installers — Telugu, Tamil, English support."
+      },
+      {
+        "title": "Geofence & trip history",
+        "text": "Virtual boundaries set cheyya — trip reports ni evarina chudavachu."
+      },
+      {
+        "title": "Simple pricing",
+        "text": "Transparent device + monthly plans. Hidden charges ledu, GST invoice undi."
+      }
+    ]
+  },
+  "products": {
+    "title": "మా ఉత్పత్తులు",
+    "subtitle": "Hardware + software — మా team install chesi istundi.",
+    "gps": {
+      "name": "GPS Vehicle Tracker",
+      "desc": "4G real-time tracker — ignition detection, harsh-driving alerts, long battery backup.",
+      "points": ["ప్రతి 10 seconds ki live tracking", "Geofence alerts", "1 samvatsaram warranty"]
+    },
+    "fuel": {
+      "name": "Fuel Level Sensor",
+      "desc": "Ultrasonic fuel sensor — tracker tho sync ayyayi exact fuel levels, theft ni detect chestundi.",
+      "points": ["±1% accuracy", "Fuel-fill & drain alerts", "ప్రతి tank ki pani chestundi"]
+    },
+    "combo": {
+      "name": "Fleet Combo Kit",
+      "desc": "Tracker + fuel sensor + dashboard plan — fleets mariyu transport marsuperi complete package.",
+      "points": ["రెండులో ఉన్నhlelo anni", "Fleet reports & analytics", "Priority support"]
+    }
+  },
+  "faq": {
+    "title": "ప్రశ్నలు",
+    "items": [
+      {
+        "q": "మీరు ఎవరికి cover chestaru?",
+        "a": "తెలంగాణ,rectangle tamil nadu మరియు ఆంధ్రప్రదేశ్ అంతటా install మరియు support chestamu — Hyderabad, Chennai, Vijayawada, Coimbatore, Visakhapatnam మరియు veru pramukh nagaralu sandhi."
+      },
+      {
+        "q": "ఇన్‌స్టాలేషన్ కి ఎంత సమయం?",
+        "a": "ప్రధానంగా వాహనం install కి 60–90 నిమిషాలు. మా workshop lo leda మీచే location lo. Fleet orders ni batches lo schedule chestamu."
+      },
+      {
+        "q": "నెలవారీ subscription కావాలా?",
+        "a": "Live tracking మరియు alerts కి device కి కొంచెం నెలవారీ connectivity plan ఉంది. అది లేకపోయినా offline trip logs కనిపిస్తాయి."
+      },
+      {
+        "q": "ఇంధన దొంగతనాన్ని కనుగొనవచ్చా?",
+        "a": "అవును. మా fuel sensor తో medium ayyi — nidhan fuel drops మరియు usual refill patterns ki alerts ఇస్తుంది."
+      },
+      {
+        "q": "వ్యారంటీ ఎంత ఉంది?",
+        "a": "ప్రతి device కి 1 samvatsaram hardware warranty. Installation కి 90 days workman guarantee."
+      },
+      {
+        "q": "మీరు fleet owners కి help chestara?",
+        "a": "అవును! చాలా వాహనాల కోసం volume pricing, multi-vehicle dashboard మరియు dedicated account support ఉంది."
+      }
+    ]
+  },
+  "form": {
+    "title": "Free Quote అడగండి",
+    "subtitle": "మీ వాహనాల గురించి చెప్పండి — మా team ఒక working day లో call చేస్తుంది.",
+    "name": "మీ పేరు",
+    "phone": "ఫోన్ నంబర్",
+    "city": "నగరం",
+    "state": "రాష్ట్రం",
+    "vehicleType": "వాహనం రకం",
+    "vehicleCount": "వాహనాల సంఖ్య",
+    "productInterest": " fabrics Vesukuntunnaru",
+    "submit": "కాల్‌బ్యాక్ కోరండి",
+    "submitting": "ఇప్పుడు పంపుతున్నారు…",
+    "successTitle": "అభ్యర్థన సేవ్ అయింది!",
+    "successText": "ధన్యవాదాలు! మా team మీకు call చేస్తుంది.",
+    "error": "కొంచెం సమస్య అయింది. మళ్లీ ప్రయత్నించండి లేదా మాకు call చేయండి.",
+    "placeholders": {
+      "name": "ఉదా: రవి కుమార్",
+      "phone": "10 అంకెల మొబైల్ నంబర్",
+      "city": "ఉదా: హlaapurs"
+    },
+    "options": {
+      "vehicle": {
+        "car": "కారు",
+        "two-wheeler": "రెండు 주소ల వాహనం",
+        "truck": "ట్రక్",
+        "bus": "బస్సు",
+        "tempo-traveller": "టెంపో / ట్రావెల్లర్",
+        "other": "ఇతర"
+      },
+      "product": {
+        "gps-tracker": "GPS ట్రాకర్",
+        "fuel-sensor": "ఇంధన సెన్సర్",
+        "both": "రెండూ (కాంబో)"
+      }
+    }
+  },
+  "footer": {
+    "tagline": "GPS ట్రాకర్లు మరియు ఇంధన సెన్సార్లు — South India అంతటా sell, install, support.",
+    "quickLinks": "Quick links",
+    "contact": "సంప్రదింపు",
+    "rights": "అన్ని హక్కులు రిజర్వ్ చేయబడ్డాయి."
+  },
+  "common": {
+    "call": "మాకు call చేయండి",
+    "whatsapp": "WhatsApp లో చెప్పండి"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "title": "FleetTrack — GPS Trackers & Fuel Sensors in Telangana, Tamil Nadu & Andhra Pradesh",
+    "description": "Buy and install GPS vehicle trackers and fuel sensors across Telangana, Tamil Nadu and Andhra Pradesh. Real-time tracking, fuel theft alerts and fleet reports."
+  },
+  "nav": {
+    "benefits": "Benefits",
+    "products": "Products",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "cta": "Get a Quote",
+    "admin": "Admin"
+  },
+  "hero": {
+    "badge": "Proudly serving TS · TN · AP",
+    "title": "Never lose track of your vehicles again",
+    "subtitle": "GPS trackers and fuel sensors, sold and professionally installed across Telangana, Tamil Nadu and Andhra Pradesh.",
+    "primaryCta": "Get a Free Quote",
+    "secondaryCta": "See Products",
+    "stats": {
+      "vehicles": "Vehicles tracked",
+      "states": "States covered",
+      "support": "Local support"
+    }
+  },
+  "benefits": {
+    "title": "Why FleetTrack?",
+    "subtitle": "Built for Indian fleet owners, transporters and businesses that can\u2019t afford downtime.",
+    "items": [
+      {
+        "title": "Real-time GPS tracking",
+        "text": "Live location of every vehicle on one dashboard — web and mobile."
+      },
+      {
+        "title": "Fuel theft & mileage alerts",
+        "text": "Instant alerts on sudden fuel drops, idling and route deviations."
+      },
+      {
+        "title": "Fuel sensor integration",
+        "text": "Monitor fuel levels accurately and catch pilferage early."
+      },
+      {
+        "title": "Local installation & support",
+        "text": "Certified installers in your city, with Telugu, Tamil and English support."
+      },
+      {
+        "title": "Geofence & trip history",
+        "text": "Set virtual boundaries and review complete trip reports anytime."
+      },
+      {
+        "title": "Simple pricing",
+        "text": "Transparent device + monthly plans. No hidden charges, GST invoice included."
+      }
+    ]
+  },
+  "products": {
+    "title": "Our Products",
+    "subtitle": "Hardware + software that work together, installed by our team.",
+    "gps": {
+      "name": "GPS Vehicle Tracker",
+      "desc": "4G real-time tracker with ignition detection, harsh-driving alerts and long battery backup.",
+      "points": ["Live tracking every 10 seconds", "Geofence alerts", "1-year warranty"]
+    },
+    "fuel": {
+      "name": "Fuel Level Sensor",
+      "desc": "Ultrasonic fuel sensor that syncs with the tracker to show exact fuel levels and detect theft.",
+      "points": ["±1% accuracy", "Fuel-fill & drain alerts", "Works with any tank"]
+    },
+    "combo": {
+      "name": "Fleet Combo Kit",
+      "desc": "Tracker + fuel sensor + dashboard plan — the complete package for fleets and transporters.",
+      "points": ["Everything in both", "Fleet reports & analytics", "Priority support"]
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "items": [
+      {
+        "q": "Which areas do you cover?",
+        "a": "We install and support customers across Telangana, Tamil Nadu and Andhra Pradesh, including Hyderabad, Chennai, Vijayawada, Coimbatore, Visakhapatnam and other major cities."
+      },
+      {
+        "q": "How long does installation take?",
+        "a": "Most vehicles are installed within 60–90 minutes at our workshop or your location. Fleet orders are scheduled in batches."
+      },
+      {
+        "q": "Do I need a monthly subscription?",
+        "a": "The device works with a small monthly connectivity plan for live tracking and alerts. Offline trip logs are still available without it."
+      },
+      {
+        "q": "Can it detect fuel theft?",
+        "a": "Yes. Paired with our fuel sensor, the system alerts you on sudden fuel drops and unusual refill patterns."
+      },
+      {
+        "q": "What warranty do you offer?",
+        "a": "All devices carry a 1-year hardware warranty. Installation workmanship is covered for 90 days."
+      },
+      {
+        "q": "Do you support fleet owners with many vehicles?",
+        "a": "Absolutely. We offer volume pricing, a multi-vehicle dashboard and dedicated account support for fleets."
+      }
+    ]
+  },
+  "form": {
+    "title": "Get a Free Quote",
+    "subtitle": "Tell us about your vehicles — our team calls you back within one working day.",
+    "name": "Your name",
+    "phone": "Phone number",
+    "city": "City",
+    "state": "State",
+    "vehicleType": "Vehicle type",
+    "vehicleCount": "Number of vehicles",
+    "productInterest": "Interested in",
+    "submit": "Request Callback",
+    "submitting": "Sending…",
+    "successTitle": "Request received!",
+    "successText": "Thank you! Our team will call you shortly.",
+    "error": "Something went wrong. Please try again or call us directly.",
+    "placeholders": {
+      "name": "e.g. Ravi Kumar",
+      "phone": "10-digit mobile number",
+      "city": "e.g. Hyderabad"
+    },
+    "options": {
+      "vehicle": {
+        "car": "Car",
+        "two-wheeler": "Two-wheeler",
+        "truck": "Truck",
+        "bus": "Bus",
+        "tempo-traveller": "Tempo / Traveller",
+        "other": "Other"
+      },
+      "product": {
+        "gps-tracker": "GPS Tracker",
+        "fuel-sensor": "Fuel Sensor",
+        "both": "Both (Combo)"
+      }
+    }
+  },
+  "footer": {
+    "tagline": "GPS trackers and fuel sensors — sold, installed and supported across South India.",
+    "quickLinks": "Quick links",
+    "contact": "Contact",
+    "rights": "All rights reserved."
+  },
+  "common": {
+    "call": "Call us",
+    "whatsapp": "WhatsApp us"
+  }
+}

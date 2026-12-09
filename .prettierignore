@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+build
+.env*.local
+.env
+supabase/.temp
+package-lock.json
