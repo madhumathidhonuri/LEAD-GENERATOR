@@ -18,28 +18,39 @@ src/
   app/
     layout.tsx               # root layout (html/body)
     page.tsx                 # redirects / → /en
+    sitemap.ts / robots.ts   # SEO
     [locale]/                # localized public site (en, te, ta)
-      layout.tsx             # NextIntlClientProvider
+      layout.tsx             # NextIntlClientProvider + floating contact buttons
       page.tsx               # home: hero, benefits, products, FAQ, lead form
+      products/[product]/    # 3 product landing pages
+      areas/[slug]/          # 9 location pages (3 states + 6 cities)
+      savings/               # fuel-savings calculator
     api/leads/route.ts       # POST endpoint — zod validation, honeypot, rate limit
     admin/
       login/page.tsx         # staff sign-in
       page.tsx               # protected real-time lead list
-  components/                # site-header, lead-form, locale-switcher, admin-lead-list
+  components/                # site-header, lead-form, savings-calculator,
+                             # floating-contact, json-ld, admin-lead-list, ...
   i18n/                      # routing, request config, navigation helpers
   lib/
-    site-config.ts           # company name, phone, WhatsApp — single source of truth
-    lead-schema.ts           # zod schema + shared enums
-    rate-limit.ts            # in-memory per-IP rate limiter
+    site-config.ts           # company name, phone, WhatsApp, savings %, address
+    locations.ts             # area-page config — add a city = one entry
+    products.ts              # product-page config
+    calculator.ts            # pure savings-estimate logic (unit-tested)
+    lead-schema.ts           # zod schema + shared enums (unit-tested)
+    rate-limit.ts            # supabase | memory provider
+    seo.ts                   # hreflang alternates helper
     supabase/                # browser / server (session) / service-role clients
   messages/                  # en.json, te.json, ta.json
   proxy.ts                   # next-intl middleware (Next.js 16 "proxy" convention)
 supabase/
   migrations/0001_init.sql   # tables, enums, RLS policies, realtime publication
+  migrations/0002_*.sql      # lead attribution columns, rate_limits table + RPC
   seed.sql                   # fake sample leads
   config.toml
 scripts/
   create-admin.mjs           # one-time admin user creation
+tests/                       # vitest: calculator + lead-schema
 translations-review.md       # strings needing native te/ta review
 ```
 
@@ -68,7 +79,8 @@ supabase db execute --file supabase/seed.sql   # optional sample data
 ```
 
 Or open **SQL Editor** in the dashboard and run, in order:
-`supabase/migrations/0001_init.sql`, then `supabase/seed.sql`.
+`supabase/migrations/0001_init.sql`, `supabase/migrations/0002_attribution_and_rate_limits.sql`,
+then `supabase/seed.sql`.
 
 > The migration enables RLS and adds `leads`, `lead_notes`, `lead_followups`
 > and `profiles` to the `supabase_realtime` publication.
@@ -86,6 +98,8 @@ Fill in:
 | `NEXT_PUBLIC_SUPABASE_URL`      | Supabase → Settings → API | public                        |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Settings → API | public, RLS-protected         |
 | `SUPABASE_SERVICE_ROLE_KEY`     | Supabase → Settings → API | **server-only, never expose** |
+| `NEXT_PUBLIC_SITE_URL`          | your production domain    | sitemap, canonicals, JSON-LD  |
+| `RATE_LIMIT_PROVIDER`           | `supabase` or `memory`    | see "Rate limiting" below     |
 
 ### 5. Create the first admin user
 
@@ -133,6 +147,18 @@ npm run dev     # http://localhost:3000 → redirects to /en
 The `leads.assigned_to` column is in place so sales policies can later be
 restricted to `assigned_to = auth.uid()` — see the TODO in the migration.
 
+## Rate limiting
+
+`/api/leads` allows **5 submissions per IP per 10 minutes**, in addition to the
+honeypot field. Two providers (`src/lib/rate-limit.ts`):
+
+- **`supabase`** (recommended, serverless-safe): fixed-window counters in the
+  `public.rate_limits` table via the `rate_limit_hit()` RPC (migration 0002).
+  Selected automatically when `SUPABASE_SERVICE_ROLE_KEY` is set, or force it
+  with `RATE_LIMIT_PROVIDER=supabase`.
+- **`memory`**: in-memory per instance — fine for `next dev`, best-effort only
+  on serverless. Force with `RATE_LIMIT_PROVIDER=memory`.
+
 ## Scripts
 
 ```bash
@@ -140,6 +166,7 @@ npm run dev      # dev server
 npm run build    # production build
 npm start        # serve production build
 npm run lint     # eslint
+npm test         # vitest unit tests
 npx prettier --write .   # format
 ```
 
@@ -156,8 +183,13 @@ npx prettier --write .   # format
 
 - Company name "FleetTrack" and phone/WhatsApp numbers are placeholders —
   edit `src/lib/site-config.ts` (single source of truth).
-- Rate limiting is in-memory per instance — on serverless it is best-effort.
-  Swap `src/lib/rate-limit.ts` for Upstash/Redis if you need strict limits.
+- Rate limiting defaults to the Supabase-backed provider when the service key
+  is configured; `RATE_LIMIT_PROVIDER=memory` for local-only limiting.
+- Savings percentages live in `siteConfig.savingsPercent` (default 8–15%) and
+  are always shown with an estimates-not-guarantees disclaimer.
+- Location pages are data-driven from `src/lib/locations.ts` — adding a city
+  is a single config entry (copy is template-based; per-area intro text is
+  currently English-only).
 - Telugu/Tamil strings need native-speaker review — see
   `translations-review.md`.
 - The project directory had a space in its name (`E:\LEAD GENERATOR`), which

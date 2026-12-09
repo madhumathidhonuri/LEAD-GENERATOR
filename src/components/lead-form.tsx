@@ -1,15 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { STATES, VEHICLE_TYPES, PRODUCT_INTERESTS } from "@/lib/lead-schema";
+import type { LeadInput } from "@/lib/lead-schema";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export function LeadForm() {
+export interface LeadFormProps {
+  /** Pre-select form values (e.g. state/city on area pages, product on product pages). */
+  defaults?: Partial<Pick<LeadInput, "state" | "city" | "productInterest" | "vehicleType">>;
+  /** Where this lead came from — stored in leads.source. */
+  source?: LeadInput["source"];
+  /** Extra payload merged into the POST body (e.g. calculator_inputs). */
+  extraPayload?: Record<string, unknown>;
+}
+
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
+const LANDING_KEY = "ft_landing_page";
+
+/** Capture UTMs + first landing page URL once per session. */
+function useAttribution() {
+  const [attribution, setAttribution] = useState<Record<string, string>>({});
+  const captured = useRef(false);
+
+  useEffect(() => {
+    if (captured.current || typeof window === "undefined") return;
+    captured.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const data: Record<string, string> = {};
+    for (const key of UTM_KEYS) {
+      const v = params.get(key);
+      if (v) data[key] = v.slice(0, 200);
+    }
+
+    let landing = sessionStorage.getItem(LANDING_KEY);
+    if (!landing) {
+      landing = window.location.pathname + window.location.search;
+      sessionStorage.setItem(LANDING_KEY, landing);
+    }
+    data.landing_page = landing.slice(0, 500);
+
+    setAttribution(data);
+  }, []);
+
+  return attribution;
+}
+
+export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
   const t = useTranslations("form");
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const attribution = useAttribution();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,7 +66,12 @@ export function LeadForm() {
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...data,
+          source,
+          ...extraPayload,
+          ...attribution,
+        }),
       });
 
       if (res.ok) {
@@ -103,6 +151,7 @@ export function LeadForm() {
             id="city"
             name="city"
             required
+            defaultValue={defaults?.city}
             placeholder={t("placeholders.city")}
             className={inputCls}
           />
@@ -111,7 +160,13 @@ export function LeadForm() {
           <label htmlFor="state" className={labelCls}>
             {t("state")}
           </label>
-          <select id="state" name="state" required className={inputCls} defaultValue="">
+          <select
+            id="state"
+            name="state"
+            required
+            className={inputCls}
+            defaultValue={defaults?.state ?? ""}
+          >
             <option value="" disabled>
               —
             </option>
@@ -126,7 +181,13 @@ export function LeadForm() {
           <label htmlFor="vehicleType" className={labelCls}>
             {t("vehicleType")}
           </label>
-          <select id="vehicleType" name="vehicleType" required className={inputCls} defaultValue="">
+          <select
+            id="vehicleType"
+            name="vehicleType"
+            required
+            className={inputCls}
+            defaultValue={defaults?.vehicleType ?? ""}
+          >
             <option value="" disabled>
               —
             </option>
@@ -167,6 +228,7 @@ export function LeadForm() {
                   name="productInterest"
                   value={p}
                   required
+                  defaultChecked={defaults?.productInterest === p}
                   className="accent-blue-700"
                 />
                 {t(`options.product.${p}`)}

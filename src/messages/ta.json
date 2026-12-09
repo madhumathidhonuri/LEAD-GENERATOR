@@ -143,6 +143,167 @@
     "contact": "Toodu",
     "rights": "Ulla urimaikaLellam tallavidum."
   },
+  "productPageShared": {
+    "eyebrow": "தயாரிப்புகள்",
+    "featuresTitle": "முக்கிய அம்சங்கள்",
+    "whoForTitle": "இது யாருக்காக",
+    "installTitle": "நிறுவல் எப்படி நடைபெறும்",
+    "faqTitle": "தயாரிப்பு FAQ"
+  },
+  "productPages": {
+    "gps-tracker": {
+      "name": "GPS Vehicle Tracker",
+      "tagline": "Unga fleet-oda ella vahanaigal-udaiyaum life location.",
+      "metaDescription": "4G GPS vehicle tracker — life tracking, geofence alerts, trip history. Telangana,rectangle tamil nadu & Andhra Pradesh-la install.",
+      "features": [
+        "4G vazhiya ella 10 seconds-kku life location",
+        "Ignition on/off detection mattrum harsh-driving alerts",
+        "Vahana goodbye area sellrapETTA geofence alerts",
+        "1 varusham hardware warranty + local support"
+      ],
+      "whoFor": [
+        "Onbadhu vahanaigal-a track seyyum owners",
+        "Transport, logistics companies",
+        "Xadhu vahana aLLathu theLivupETTavarku convenient"
+      ],
+      "installSteps": [
+        "Free site survey allathu workshop visit book seyyunga",
+        "Nam techNISyan tracker-ai discreet-aaga install seivaaru — 90 nimishathin kural",
+        "SIM mattrum dashboard access active aagki, adhaipPI life tracking thodangum"
+      ],
+      "faq": [
+        {
+          "q": "Vehicle-il internet illainalum seiyuma?",
+          "a": "Aam — trackerrukku athu uNNaiya own SIM irukku, vehicle systems-la irundhu sErriyAh payaNilum."
+        },
+        {
+          "q": "Battery eTHanai varai nilaiyum?",
+          "a": "Internal backup battery naalugaL varai nilaiyum; device vehicle battery-yin aRu vazhiya payaNikkum."
+        },
+        {
+          "q": "History-ai pinbaarkala?",
+          "a": "Aam — speed, stops, route replay uLLATHu THEDiyappa trip history dashboard-il irukku."
+        }
+      ]
+    },
+    "fuel-sensor": {
+      "name": "Fuel Level Sensor",
+      "tagline": "Ella tanks-layum evvalathu fuel irukkunu exact-aaga therinjukkum — mariyu theft-ai munpidum theerukum.",
+      "metaDescription": "Ultrasonic fuel level sensor — GPS tracking-eduvARu sync aaga fuel levels, theft detect. TS, TN & AP-la install.",
+      "features": [
+        "±1% accuracy ultrasonic fuel measurement",
+        "Sudden fuel drops / unusual refills-ku immediate alerts",
+        "Fuel-level graph trip history-eduvARu sync aagum",
+        "Diesel, petrol mattrum most tank shapes-ku payaNikkum"
+      ],
+      "whoFor": [
+        "Fuel pilferage-gagaLLum pesra owners",
+        "Fuel expenses-ai audit seyyum fleet owners",
+        "Fuel cards / subsidies vadathL Theriyum businesses"
+      ],
+      "installSteps": [
+        "Compatibility check-kku unga vehicle, tank details sollunga",
+        "Sensor tank-oda uLLE fit aagum — most vehicles-ku drilling illai",
+        "Tracker-eduvARu pair aay kitru fuel data dashboard-il kaNNikkum"
+      ],
+      "faq": [
+        {
+          "q": "Enna vehicle tank-ku payaNikkuma?",
+          "a": "Most standard tanks support aagum. Vehicle model sollunga — install-munnadi naam confirm seivom."
+        },
+        {
+          "q": "Sensor battery-ai kalakkuma?",
+          "a": "Illai — mikavalla power mattum thookum, vehicle off-ayidhal appudi thookirum."
+        },
+        {
+          "q": "Fuel reports kUdureyamma?",
+          "a": "Aam — daily mattrum monthly fuel consumption reports dashboard-il irukku."
+        }
+      ]
+    },
+    "gps-fuel-combo": {
+      "name": "GPS + Fuel Sensor Combo",
+      "tagline": "MuRu package — location mattrum fuel visibility oru dashboard-il.",
+      "metaDescription": "GPS tracker + fuel sensor bundle fleets-ku. Life tracking, fuel theft alerts, trip reports, analytics. South India-la install.",
+      "features": [
+        "GPS tracker + fuel sensor oru kit-il",
+        "Location + fuel level + alerts oru dashboard",
+        "Fuel-theft mattrum route-deviation detection saErndhu",
+        "3+ vehicles fleet-ku per-vehicle best value"
+      ],
+      "whoFor": [
+        "MuRRum visibility venum owners",
+        "Fuel-card / subsidy schemes irukkura transport earnavargal",
+        "Konja vahanaigaL-irundhu fleet-ku perRira businesses"
+      ],
+      "installSteps": [
+        "Unga fleet size sollunga — naam batch installation schedule seivom",
+        "Prati vahanath-kkum oru visit-il renda devices fit aagum",
+        "Nam team-kku uLLa roles-aaga fleet dashboard access setup aagum"
+      ],
+      "faq": [
+        {
+          "q": "Aliyaga eduthaal combo kELviyAguma?",
+          "a": "Aam — bundle-il discounted monthly plan mattrum oru installation visit irukku."
+        },
+        {
+          "q": "Vera vahanaigaL-ku vera combo venduma?",
+          "a": "Aam — oru account-irundhu per-vehicle trackers, sensors, plans mix-match seiyalam."
+        },
+        {
+          "q": "Periya fleets-ku support irukka?",
+          "a": "Aamaam — 100+ vehicles fleets-ai dedicated onboarding-aaga handle seivom."
+        }
+      ]
+    }
+  },
+  "areaPages": {
+    "meta": {
+      "title": "{name}-il GPS டிராக்கர்கள் & எரிபொருள் சென்சார்கள்",
+      "description": "{name}, {state}-la GPS vehicle trackers mattrum fuel sensors sell, install. Local technicians, Tamil/Telugu/English support, fleet pricing."
+    },
+    "eyebrow": "{kind} coverage",
+    "cityKind": "நகரம்",
+    "stateKind": "மாநிலம்",
+    "title": "{name}-il GPS டிராக்கர்கள் & எரிபொருள் சென்சார்கள்",
+    "benefitsTitle": "{name} customers FleetTrack-ai yean thErindhukkoNdraarkaL",
+    "benefits": [
+      "Local certified installers — most vehicles 90 nimishathin-kurun",
+      "Local working hours-la Tamil, Telugu, English support",
+      "Transparent pricing — GST invoice, 1 varusham hardware warranty"
+    ],
+    "coverageTitle": "{name}-la naam evvarai install seivom",
+    "coverageText": "{name}-oda residential areas, industrial zones, transport hubs, highways-ai cover seivom. Callback-kku unga address/allathu landmark sollunga — nam slot confirm seivom.",
+    "faqTitle": "{name}-ilirundhu aadiyiga keLLappa kaLviyaL",
+    "faq": [
+      {
+        "q": "Enna {name} pakathilum install seiviiRkaLla?",
+        "a": "VerdiyEl — naam most of {name}-ai cover seivom. Form-la unga area peyar sollunga — naam availability confirm seivom."
+      },
+      {
+        "q": "{name}-kku eTHanai veLLippAgum vandhu pOKuvaarkaL?",
+        "a": "Most {name} localities-la naam same-day allathu next-day installation slots tharuvom."
+      }
+    ]
+  },
+  "calculator": {
+    "meta": {
+      "title": "எரிபொருள் சேமிப்பு கால்குலேட்டர் — GPS + Fuel Sensor",
+      "description": "GPS tracking + fuel sensors-eduvARu unga fleet evvalathu fuel, panam save aagumnu estimate paarungal. Telangana,rectangle tamil nadu & Andhra Pradesh-la free estimate."
+    },
+    "eyebrow": "Free tool",
+    "title": "எரிபொருள் சேமிப்பு கால்குலேட்டர்",
+    "subtitle": "GPS tracking mattrum fuel-level monitoring-eduvARu unga vahanaigaL-oda monthly mattrum yearly fuel savings range-ai paarungal.",
+    "vehicleCount": "Vahanaigal ezhuththE",
+    "monthlyFuelSpend": "Avg. monthly fuel spend per vehicle (₹)",
+    "estimateTitle": "Estimated monthly savings",
+    "perMonth": "/ month",
+    "perYearRange": "Athuvum annual-aaga {min} – {max}",
+    "basedOnSpend": "{amount}/month total fuel spend mattrum estimated {min}–{max}% reduction adippatiyil.",
+    "seeBreakdown": "Detailed breakdown paarungal",
+    "unlockBreakdown": "Breakdown unlock + callback veThungal",
+    "disclaimer": "Estimate mattum — actual savings driving behaviour, routes, vehicle condition, fuel prices-meedhu thaniyAga irukkum. KaTrikkappa ranges, guarantee illai."
+  },
   "common": {
     "call": "Nam-ai phone seyyunga",
     "whatsapp": "WhatsApp-la sollunga"

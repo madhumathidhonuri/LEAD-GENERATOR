@@ -143,6 +143,167 @@
     "contact": "Contact",
     "rights": "All rights reserved."
   },
+  "productPageShared": {
+    "eyebrow": "Products",
+    "featuresTitle": "Key features",
+    "whoForTitle": "Who it's for",
+    "installTitle": "How installation works",
+    "faqTitle": "Product FAQ"
+  },
+  "productPages": {
+    "gps-tracker": {
+      "name": "GPS Vehicle Tracker",
+      "tagline": "Real-time location tracking for every vehicle in your fleet.",
+      "metaDescription": "4G GPS vehicle tracker with live tracking, geofence alerts and trip history. Sold and installed across Telangana, Tamil Nadu and Andhra Pradesh.",
+      "features": [
+        "Live location updates every 10 seconds over 4G",
+        "Ignition on/off detection and harsh-driving alerts",
+        "Geofence alerts when a vehicle leaves a designated area",
+        "1-year hardware warranty with local support"
+      ],
+      "whoFor": [
+        "Fleet owners tracking multiple vehicles",
+        "Transporters and logistics companies",
+        "Anyone who has ever lost a parked vehicle"
+      ],
+      "installSteps": [
+        "Book a free site survey or workshop visit",
+        "Our technician installs the tracker discreetly — usually under 90 minutes",
+        "Activate the SIM and dashboard access, then start tracking the same day"
+      ],
+      "faq": [
+        {
+          "q": "Does it work without internet on the vehicle?",
+          "a": "Yes — the tracker has its own SIM and works independently of the vehicle's systems."
+        },
+        {
+          "q": "How long does the battery last?",
+          "a": "The internal backup battery lasts days; the device is normally powered by the vehicle battery."
+        },
+        {
+          "q": "Can I see history later?",
+          "a": "Yes, complete trip history with speed, stops and route replay is available on the dashboard."
+        }
+      ]
+    },
+    "fuel-sensor": {
+      "name": "Fuel Level Sensor",
+      "tagline": "Know exactly how much fuel is in every tank — and catch theft early.",
+      "metaDescription": "Ultrasonic fuel level sensor that syncs with GPS tracking to show fuel levels and detect theft. Installed across TS, TN and AP.",
+      "features": [
+        "±1% accuracy ultrasonic fuel measurement",
+        "Instant alerts on sudden fuel drops or unusual refills",
+        "Fuel-level graph synced with trip history",
+        "Works with diesel, petrol and most tank shapes"
+      ],
+      "whoFor": [
+        "Transporters worried about fuel pilferage",
+        "Fleet owners auditing fuel expenses",
+        "Businesses running fuel cards or subsidies"
+      ],
+      "installSteps": [
+        "Share your vehicle and tank details for a compatibility check",
+        "Sensor is fitted inside the tank — no drilling for most vehicles",
+        "Paired with the tracker, fuel data appears on your dashboard"
+      ],
+      "faq": [
+        {
+          "q": "Will it work on my vehicle's tank?",
+          "a": "Most standard tanks are supported. Send us your vehicle model and we'll confirm before installation."
+        },
+        {
+          "q": "Does the sensor drain the battery?",
+          "a": "No — it draws minimal power and sleeps when the vehicle is off."
+        },
+        {
+          "q": "Can I get fuel reports for expenses?",
+          "a": "Yes, daily and monthly fuel consumption reports are available on the dashboard."
+        }
+      ]
+    },
+    "gps-fuel-combo": {
+      "name": "GPS + Fuel Sensor Combo",
+      "tagline": "The complete package — location and fuel visibility in one dashboard.",
+      "metaDescription": "GPS tracker + fuel sensor bundle for fleets. Live tracking, fuel theft alerts, trip reports and analytics. Installed across South India.",
+      "features": [
+        "GPS tracker and fuel sensor in one kit",
+        "Single dashboard for location + fuel level + alerts",
+        "Fuel-theft and route-deviation detection together",
+        "Best value per vehicle for fleets of 3+"
+      ],
+      "whoFor": [
+        "Fleet owners who want full visibility",
+        "Transporters on fuel-card or subsidy schemes",
+        "Businesses scaling from a few vehicles to a fleet"
+      ],
+      "installSteps": [
+        "Tell us your fleet size — we schedule a batch installation",
+        "Both devices fitted in one visit per vehicle",
+        "Fleet dashboard access set up with roles for your team"
+      ],
+      "faq": [
+        {
+          "q": "Is the combo cheaper than buying separately?",
+          "a": "Yes — the bundle includes a discounted monthly plan and one installation visit."
+        },
+        {
+          "q": "Can different vehicles use different combos?",
+          "a": "Yes, mix and match trackers, sensors and plans per vehicle from one account."
+        },
+        {
+          "q": "Do you support large fleets?",
+          "a": "Absolutely — we handle fleets of 100+ vehicles with dedicated onboarding."
+        }
+      ]
+    }
+  },
+  "areaPages": {
+    "meta": {
+      "title": "GPS Trackers & Fuel Sensors in {name}",
+      "description": "GPS vehicle trackers and fuel sensors sold and installed in {name}, {state}. Local technicians, Telugu/Tamil/English support, fleet pricing."
+    },
+    "eyebrow": "{kind} coverage",
+    "cityKind": "City",
+    "stateKind": "State",
+    "title": "GPS Trackers & Fuel Sensors in {name}",
+    "benefitsTitle": "Why {name} customers choose FleetTrack",
+    "benefits": [
+      "Local certified installers — most vehicles done in under 90 minutes",
+      "Support in Telugu, Tamil and English during local working hours",
+      "Transparent pricing with GST invoice and 1-year hardware warranty"
+    ],
+    "coverageTitle": "Where we install in {name}",
+    "coverageText": "We cover residential areas, industrial zones, transport hubs and highways across {name}. Share your address or landmark when requesting a callback and we'll confirm the slot.",
+    "faqTitle": "Common questions from {name}",
+    "faq": [
+      {
+        "q": "Do you install in my part of {name}?",
+        "a": "Very likely — we cover most of {name}. Send your area name in the form and we'll confirm availability."
+      },
+      {
+        "q": "How soon can someone visit {name}?",
+        "a": "In most {name} localities we offer same-day or next-day installation slots."
+      }
+    ]
+  },
+  "calculator": {
+    "meta": {
+      "title": "Fuel Savings Calculator — GPS + Fuel Sensor",
+      "description": "Estimate how much fuel and money your fleet could save with GPS tracking and fuel sensors. Free estimate across Telangana, Tamil Nadu and Andhra Pradesh."
+    },
+    "eyebrow": "Free tool",
+    "title": "Fuel Savings Calculator",
+    "subtitle": "See the estimated range of monthly and yearly fuel savings for your vehicles with GPS tracking and fuel-level monitoring.",
+    "vehicleCount": "Number of vehicles",
+    "monthlyFuelSpend": "Avg. monthly fuel spend per vehicle (₹)",
+    "estimateTitle": "Estimated monthly savings",
+    "perMonth": "/ month",
+    "perYearRange": "That's roughly {min} – {max} per year",
+    "basedOnSpend": "Based on {amount}/month total fuel spend and an estimated {min}–{max}% reduction.",
+    "seeBreakdown": "See detailed breakdown",
+    "unlockBreakdown": "Unlock breakdown & get a callback",
+    "disclaimer": "Estimates only — actual savings depend on driving behaviour, routes, vehicle condition and fuel prices. Figures shown are indicative ranges, not guarantees."
+  },
   "common": {
     "call": "Call us",
     "whatsapp": "WhatsApp us"

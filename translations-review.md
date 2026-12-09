@@ -22,3 +22,23 @@ Notes:
 - The `state` field options (Telangana / Tamil Nadu / Andhra Pradesh) are proper
   nouns and may stay in English, or use revision).
 - After edits, re-check that all three JSON files have identical key structure.
+
+## Phase 2 additions (also need native review)
+
+New namespaces added for product pages, location pages and the calculator:
+
+- `productPageShared.*` — shared section headings
+- `productPages.gps-tracker|fuel-sensor|gps-fuel-combo.*` — names, taglines,
+  meta descriptions, 4 features, 3 "who it's for", 3 install steps, 3 FAQs each
+- `areaPages.*` — location page template strings (interpolated with area names)
+- `calculator.*` — calculator UI strings, disclaimer
+
+Caveats specific to these:
+
+- `areaPages.benefits[0]` in te/ta may have awkward time phrasing — verify.
+- Per-area intro paragraphs in `src/lib/locations.ts` are English-only by
+  design (proper nouns); decide whether to localize them.
+- Calculator currency formatting uses `en-IN` grouping (₹1,00,000) regardless
+  of locale — confirm preference.
+- Product/area page FAQs were written to match English claims — verify
+  warranty (1 year) and install-time (90 min) statements against reality.

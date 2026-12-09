@@ -143,6 +143,167 @@
     "contact": "సంప్రదింపు",
     "rights": "అన్ని హక్కులు రిజర్వ్ చేయబడ్డాయి."
   },
+  "productPageShared": {
+    "eyebrow": "ఉత్పత్తులు",
+    "featuresTitle": "प्रధాన లక్షణాలు",
+    "whoForTitle": "ఇది ఎవరి కోసం",
+    "installTitle": "ఇన్‌స్టాలేషన్ ఎలా జరుగుతుంది",
+    "faqTitle": "ఉత్పత్తి గురించి ప్రశ్నలు"
+  },
+  "productPages": {
+    "gps-tracker": {
+      "name": "GPS Vehicle Tracker",
+      "tagline": "మీ fleet లోని ప్రతి వాహనం యొక్క real-time location.",
+      "metaDescription": "4G GPS vehicle tracker — live tracking, geofence alerts, trip history. తెలంగాణ,rectangle tamil nadu & ఆంధ్రప్రదేశ్‌లో ఇన్‌స్టాల్.",
+      "features": [
+        "4G ద్వారా ప్రతి 10 seconds కి live location",
+        "Ignition on/off detection మరియు harsh-driving alerts",
+        "వాహనం Jardina geofence league.bo alerts",
+        "1 samvatsaram hardware warranty + local support"
+      ],
+      "whoFor": [
+        "చాలా వాహనాలను track 최대cee owners",
+        "Transport, logistics companies",
+        "Xe vehiklani marchipoyina evariki convenient"
+      ],
+      "installSteps": [
+        "Free site survey లేదా workshop visit book cheyyandi",
+        "Mīru technician tracker ni discreet ga install chestundi — 90 nimishala nunchi",
+        "SIM mariyu dashboard access activate chesi, appudu nunchi tracking start"
+      ],
+      "faq": [
+        {
+          "q": "Vehicle lo internet lekapothe pani chestaa?",
+          "a": "Avunu — tracker ki its own SIM undi, vehicle systems nunchi independent ga pani chestundi."
+        },
+        {
+          "q": "Battery entha varaku lasts?",
+          "a": "Internal backup battery days varaku lasts; device ni normally vehicle battery nunchi power istaru."
+        },
+        {
+          "q": "History tarvalo chudavacha?",
+          "a": "Avunu — speed, stops, route replay to compose trip history dashboard lo undi."
+        }
+      ]
+    },
+    "fuel-sensor": {
+      "name": "Fuel Level Sensor",
+      "tagline": "Prati tank lo entha fuel undi anii exactly teliyu — mariyu theft ni mundu theerchu.",
+      "metaDescription": "Ultrasonic fuel level sensor — GPS tracking tho sync ayyayi fuel levels, theft detect. TS, TN & AP lo install.",
+      "features": [
+        "±1% accuracy ultrasonic fuel measurement",
+        "Sudden fuel drops / unusual refills ki immediate alerts",
+        "Fuel-level graph trip history tho sync ayyayi",
+        "Diesel, petrol mariyu most tank shapes ki pani chestundi"
+      ],
+      "whoFor": [
+        "Fuel pilferage gurinchi meepu owners",
+        "Fuel expenses ni audit cheyya fleet owners",
+        "Fuel cards / subsidies vadatalna businesses"
+      ],
+      "installSteps": [
+        "Compatibility check kosam mīru vehicle, tank details cheppandi",
+        "Sensor tank loni kosam fit avutundi — most vehicles ki drilling ledu",
+        "Tracker tho pair ayyayi fuel data dashboard lo kanipistayi"
+      ],
+      "faq": [
+        {
+          "q": "Naa vehicle tank ki pani chestaa?",
+          "a": "Most standard tanks support avvatayi. Vehicle model cheppandi — install mundu mīru confirm chestamu."
+        },
+        {
+          "q": "Sensor battery ni drain chestaa?",
+          "a": "Ledhu — minimal power matram vadustundi, vehicle off ayinappudu sleep avutundi."
+        },
+        {
+          "q": "Fuel reports ivvala?",
+          "a": "Avunu — daily mariyu monthly fuel consumption reports dashboard lo unnayi."
+        }
+      ]
+    },
+    "gps-fuel-combo": {
+      "name": "GPS + Fuel Sensor Combo",
+      "tagline": "Complete package — location mariyu fuel visibility okka dashboard lo.",
+      "metaDescription": "GPS tracker + fuel sensor bundle fleets ki. Live tracking, fuel theft alerts, trip reports, analytics. South India lo install.",
+      "features": [
+        "GPS tracker + fuel sensor okka kit lo",
+        "Location + fuel level + alerts okka dashboard",
+        "Fuel-theft mariyu route-deviation detection kalisi",
+        "3+ vehicles fleet ki per-vehicle best value"
+      ],
+      "whoFor": [
+        "Full visibility kavali owners",
+        "Fuel-card / subsidy schemes vunnava transporters",
+        "Konchem vehicles nunchi fleet ki perigite businesses"
+      ],
+      "installSteps": [
+        "Fleet size cheppandi — mīru batch installation schedule chestamu",
+        "Prati vehicle ki okka visit lo rendu devices fit avutayi",
+        "Mīru team ki roles tho fleet dashboard access setup avutundi"
+      ],
+      "faq": [
+        {
+          "q": "Alag ga teesukunte combo cheaper na?",
+          "a": "Avunu — bundle lo discounted monthly plan mariyu okka installation visit undi."
+        },
+        {
+          "q": "Vera vahanalara combo veyagalam?",
+          "a": "Avunu — okka account nunchi per-vehicle trackers, sensors, plans mix match cheyya."
+        },
+        {
+          "q": "Peddha fleets ki support undi?",
+          "a": "Avunu — 100+ vehicles fleets ki dedicated onboarding tho handle chestamu."
+        }
+      ]
+    }
+  },
+  "areaPages": {
+    "meta": {
+      "title": "{name} లో GPS ట్రాకర్లు & ఇంధన సెన్సార్లు",
+      "description": "{name}, {state} లో GPS vehicle trackers మరియు fuel sensors sell, install. Local technicians, Telugu/Tamil/English support, fleet pricing."
+    },
+    "eyebrow": "{kind} కవర్",
+    "cityKind": "నగరం",
+    "stateKind": "రాష్ట్రం",
+    "title": "{name} లో GPS ట్రాకర్లు & ఇంధన సెన్సార్లు",
+    "benefitsTitle": "{name} customers FleetTrack ni enduku choose chestaru",
+    "benefits": [
+      "Local certified installers — most vehicles 90 Minuten lo",
+      "Local working hours lo Telugu, Tamil, English support",
+      "Transparent pricing — GST invoice, 1 samvatsaram hardware warranty"
+    ],
+    "coverageTitle": "{name} lo mīru evaru install chestaru",
+    "coverageText": "{name} oddalla residential areas, industrial zones, transport hubs, highways ni cover chestamu. Callback kosam mīru address/lankmark cheppandi — mīru slot confirm chestamu.",
+    "faqTitle": "{name} nunchi prathi prashnalu",
+    "faq": [
+      {
+        "q": "Naa {name} bhagam lo install chestara?",
+        "a": "Fyrente aavaka — mīru most of {name} ni cover chestamu. Form lo meeru area peru cheppandi — mīru availability confirm chestamu."
+      },
+      {
+        "q": "{name} ki entha fast ga visit vastaru?",
+        "a": "Most {name} localities lo mīru same-day leda next-day installation slots istamu."
+      }
+    ]
+  },
+  "calculator": {
+    "meta": {
+      "title": "ఇంధన ఆదా కాలిక్యులేటర్ — GPS + Fuel Sensor",
+      "description": "GPS tracking + fuel sensors tho meeru fleet entha fuel, dabba save avutunda ani estimate chudandi. Telangana,rectangle tamil nadu & Andhra Pradesh lo free estimate."
+    },
+    "eyebrow": "Free tool",
+    "title": "ఇంధన ఆదా కాలిక్యులేటర్",
+    "subtitle": "GPS tracking mariyu fuel-level monitoring tho meeru vahanala monthly mariyu yearly fuel savings range ni chudandi.",
+    "vehicleCount": "Vahanala saṅkhyā",
+    "monthlyFuelSpend": "Prati vahanam ki average monthly fuel spend (₹)",
+    "estimateTitle": "Estimated monthly savings",
+    "perMonth": "//modalam",
+    "perYearRange": "Sādhārananga annual ga {min} – {max}",
+    "basedOnSpend": "{amount}/month total fuel spend mariyu estimated {min}–{max}% reduction based.",
+    "seeBreakdown": "Detailed breakdown chudandi",
+    "unlockBreakdown": "Breakdown unlock + callback kavali",
+    "disclaimer": "Estimates matram — actual savings driving behaviour, routes, vehicle condition, fuel prices meedha depend avutayi. Figures indicated ranges, guarantees levu."
+  },
   "common": {
     "call": "మాకు call చేయండి",
     "whatsapp": "WhatsApp లో చెప్పండి"

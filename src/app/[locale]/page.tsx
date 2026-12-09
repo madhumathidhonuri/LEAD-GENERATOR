@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { LeadForm } from "@/components/lead-form";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { CurrentYear } from "@/components/current-year";
+import { LocalBusinessJsonLd, FaqJsonLd } from "@/components/json-ld";
 
 const benefitIcons = ["📍", "⛽", "📊", "🛠️", "🗺️", "💰"];
 
@@ -16,9 +17,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   setRequestLocale(locale);
 
   const t = await getTranslations();
+  const homeFaqs = [0, 1, 2, 3, 4, 5].map((i) => ({
+    q: t(`faq.items.${i}.q`),
+    a: t(`faq.items.${i}.a`),
+  }));
 
   return (
     <>
+      <LocalBusinessJsonLd />
+      <FaqJsonLd faqs={homeFaqs} />
       <SiteHeader />
 
       {/* Hero */}
@@ -136,7 +143,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       {/* Lead form */}
       <section id="lead-form" className="bg-blue-50 py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <LeadForm />
+          <LeadForm source="website" />
         </div>
       </section>
 
