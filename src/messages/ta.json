@@ -116,6 +116,15 @@
     "successTitle": "Request save aaydu!",
     "successText": "Nandri! Nam team ungalukku phone seiyum.",
     "error": "Sattraya pirachinai. Ippo teriyum illaiyaL allathu nam-ai directly phone seyyunga.",
+    "otp": {
+      "sendCode": "Verification code anuppungal",
+      "sentHint": "Unga phone number-kku naan 6-digit code anuppoom. verify seyyavumagaKE uLLE ezhudhi veergkal.",
+      "codePlaceholder": "6-digit code",
+      "verify": "சரி seevugal",
+      "verifying": "சரிபார்க்கிறது…",
+      "verified": "Phone number சரிபார்க்கப்பட்டது",
+      "resend": "மீண்டும் அனுப்பு"
+    },
     "placeholders": {
       "name": "e.g. Ravi Kumar",
       "phone": "10-digit mobile number",

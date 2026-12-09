@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { estimateSavings } from "@/lib/calculator";
 import { VEHICLE_TYPES, STATES } from "@/lib/lead-schema";
 import { siteConfig } from "@/lib/site-config";
+import { useOtp } from "@/components/otp-verification";
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
@@ -18,6 +19,9 @@ export function SavingsCalculator() {
   const [showGate, setShowGate] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [otpCode, setOtpCode] = useState("");
+  const gateRef = useRef<HTMLFormElement>(null);
+  const otp = useOtp();
 
   const inputs = {
     vehicleCount,
@@ -28,6 +32,15 @@ export function SavingsCalculator() {
 
   async function onGateSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    // Phase 1: send OTP first, then verify, then submit.
+    if (!otp.token) {
+      const phone = String(new FormData(e.currentTarget).get("phone") ?? "");
+      if (!phone) return;
+      await otp.sendOtp(phone);
+      return;
+    }
+
     setStatus("submitting");
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
 
@@ -52,6 +65,7 @@ export function SavingsCalculator() {
           source: "calculator",
           calculator_inputs: inputs,
           landing_page: landing,
+          otpToken: otp.token,
           ...utm,
         }),
       });
@@ -153,6 +167,7 @@ export function SavingsCalculator() {
         </div>
       ) : (
         <form
+          ref={gateRef}
           onSubmit={onGateSubmit}
           className="mt-6 grid gap-4 rounded-xl border border-slate-200 p-5 sm:grid-cols-3"
         >
@@ -189,6 +204,53 @@ export function SavingsCalculator() {
               ))}
             </select>
           </div>
+          {/* OTP step */}
+          {otp.sent && !otp.token && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 sm:col-span-3">
+              <p className="text-sm font-medium text-blue-900">{tf("otp.sentHint")}</p>
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                <input
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder={tf("otp.codePlaceholder")}
+                  className={`${inputCls} tracking-[0.4em] sm:max-w-[10rem]`}
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const phone = String(new FormData(gateRef.current!).get("phone") ?? "");
+                    const ok = await otp.verifyOtp(phone, otpCode);
+                    if (ok) gateRef.current?.requestSubmit();
+                  }}
+                  disabled={otp.busy !== null || otpCode.length !== 6}
+                  className="rounded-lg bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-60"
+                >
+                  {otp.busy === "verify" ? tf("otp.verifying") : tf("otp.verify")}
+                </button>
+              </div>
+              {otp.error && <p className="mt-2 text-sm text-red-600">{otp.error}</p>}
+              <button
+                type="button"
+                onClick={async () => {
+                  const phone = String(new FormData(gateRef.current!).get("phone") ?? "");
+                  await otp.sendOtp(phone);
+                }}
+                disabled={otp.busy !== null || otp.cooldownLeft > 0}
+                className="mt-2 text-xs text-blue-700 underline disabled:opacity-50"
+              >
+                {tf("otp.resend")}
+              </button>
+            </div>
+          )}
+          {otp.token && (
+            <p className="text-sm font-medium text-emerald-700 sm:col-span-3">
+              ✓ {tf("otp.verified")}
+            </p>
+          )}
+
           {status === "error" && (
             <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 sm:col-span-3">
               {tf("error")}
@@ -196,10 +258,14 @@ export function SavingsCalculator() {
           )}
           <button
             type="submit"
-            disabled={status === "submitting"}
+            disabled={status === "submitting" || otp.busy !== null}
             className="rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-600 disabled:opacity-60 sm:col-span-3"
           >
-            {status === "submitting" ? tf("submitting") : t("unlockBreakdown")}
+            {otp.token
+              ? status === "submitting"
+                ? tf("submitting")
+                : t("unlockBreakdown")
+              : tf("otp.sendCode")}
           </button>
         </form>
       )}

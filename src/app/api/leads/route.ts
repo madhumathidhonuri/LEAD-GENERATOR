@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { leadSchema } from "@/lib/lead-schema";
 import { createServiceClient } from "@/lib/supabase/service";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
+import { verifyToken } from "@/lib/otp/token";
+import { normalizeIndianPhone } from "@/lib/otp/core";
+import { assignLead } from "@/lib/assignment";
+import { notifyAssignee } from "@/lib/notify/service";
 
 const EMPTY_TO_NULL = (v: string | undefined) => (v ? v : null);
 
@@ -36,30 +40,79 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  // OTP gate: token must be valid AND match the submitted phone number.
+  const tokenData = verifyToken(parsed.data.otpToken);
+  const submittedPhone = normalizeIndianPhone(parsed.data.phone);
+  if (!tokenData || !submittedPhone || tokenData.phone !== submittedPhone) {
+    return NextResponse.json(
+      { error: "Phone not verified. Please verify your number and try again." },
+      { status: 403 },
+    );
+  }
+
   const d = parsed.data;
   const supabase = createServiceClient();
-  const { error } = await supabase.from("leads").insert({
-    name: d.name,
-    phone: d.phone,
-    city: d.city,
-    state: d.state,
-    vehicle_type: d.vehicleType,
-    vehicle_count: d.vehicleCount,
-    product_interest: d.productInterest,
-    status: "new",
-    source: d.source ?? "website",
-    utm_source: EMPTY_TO_NULL(d.utm_source),
-    utm_medium: EMPTY_TO_NULL(d.utm_medium),
-    utm_campaign: EMPTY_TO_NULL(d.utm_campaign),
-    utm_term: EMPTY_TO_NULL(d.utm_term),
-    utm_content: EMPTY_TO_NULL(d.utm_content),
-    landing_page: EMPTY_TO_NULL(d.landing_page),
-    calculator_inputs: d.calculator_inputs ?? null,
-  });
 
-  if (error) {
+  const { data: inserted, error } = await supabase
+    .from("leads")
+    .insert({
+      name: d.name,
+      phone: d.phone,
+      city: d.city,
+      state: d.state,
+      vehicle_type: d.vehicleType,
+      vehicle_count: d.vehicleCount,
+      product_interest: d.productInterest,
+      status: "new",
+      source: d.source ?? "website",
+      verified_at: new Date().toISOString(),
+      phone_verified: true,
+      utm_source: EMPTY_TO_NULL(d.utm_source),
+      utm_medium: EMPTY_TO_NULL(d.utm_medium),
+      utm_campaign: EMPTY_TO_NULL(d.utm_campaign),
+      utm_term: EMPTY_TO_NULL(d.utm_term),
+      utm_content: EMPTY_TO_NULL(d.utm_content),
+      landing_page: EMPTY_TO_NULL(d.landing_page),
+      calculator_inputs: d.calculator_inputs ?? null,
+    })
+    .select("id, name, phone, city, state, vehicle_type, vehicle_count, product_interest")
+    .single();
+
+  if (error || !inserted) {
     console.error("Failed to insert lead:", error);
     return NextResponse.json({ error: "Could not save your request." }, { status: 500 });
+  }
+
+  // Auto-assign + notify. Failures here must never fail the request —
+  // the lead is already saved.
+  try {
+    const { assignedTo } = await assignLead(supabase, {
+      id: inserted.id,
+      state: inserted.state,
+      city: inserted.city,
+    });
+
+    if (assignedTo) {
+      const [{ data: profile }, { data: authUser }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("id, phone, notification_prefs")
+          .eq("id", assignedTo)
+          .single(),
+        supabase.auth.admin.getUserById(assignedTo),
+      ]);
+
+      if (profile) {
+        await notifyAssignee(inserted, {
+          id: profile.id,
+          email: authUser?.user?.email ?? null,
+          phone: profile.phone,
+          notification_prefs: profile.notification_prefs,
+        });
+      }
+    }
+  } catch (err) {
+    console.error("Assignment/notification failed for lead", inserted.id, err);
   }
 
   return NextResponse.json({ ok: true }, { status: 201 });

@@ -25,14 +25,23 @@ src/
       products/[product]/    # 3 product landing pages
       areas/[slug]/          # 9 location pages (3 states + 6 cities)
       savings/               # fuel-savings calculator
-    api/leads/route.ts       # POST endpoint — zod validation, honeypot, rate limit
+    api/leads/route.ts       # POST — zod, honeypot, rate limit, OTP verify,
+                             # assignment + notifications
+    api/otp/send|verify/     # OTP issue/verify endpoints (fail-closed limits)
     admin/
       login/page.tsx         # staff sign-in
-      page.tsx               # protected real-time lead list
-  components/                # site-header, lead-form, savings-calculator,
+      page.tsx               # kanban pipeline + filters + CSV export
+      leads/[id]/            # lead detail: status, notes, follow-ups, call/WhatsApp
+      settings/              # admin: staff coverage + notification prefs
+  components/                # site-header, lead-form (+OTP), savings-calculator,
+                             # kanban-board, lead-detail, coverage-manager,
                              # floating-contact, json-ld, admin-lead-list, ...
   i18n/                      # routing, request config, navigation helpers
   lib/
+    otp/                     # core (pure), providers (mock/msg91/twilio),
+                             # token (HMAC), service (DB orchestration)
+    assignment.ts            # coverage-based round-robin auto-assignment
+    notify/                  # whatsapp/sms/email providers + retry + log
     site-config.ts           # company name, phone, WhatsApp, savings %, address
     locations.ts             # area-page config — add a city = one entry
     products.ts              # product-page config
@@ -46,6 +55,8 @@ src/
 supabase/
   migrations/0001_init.sql   # tables, enums, RLS policies, realtime publication
   migrations/0002_*.sql      # lead attribution columns, rate_limits table + RPC
+  migrations/0003_*.sql      # OTP codes, staff coverage, notification log,
+                             # verified_at, sales-scoped RLS
   seed.sql                   # fake sample leads
   config.toml
 scripts/
@@ -136,16 +147,44 @@ npm run dev     # http://localhost:3000 → redirects to /en
 4. Staff sign in at `/admin`; the lead list subscribes to Supabase
    **Realtime** `postgres_changes` so new leads appear instantly.
 
+## OTP verification (Phase 3)
+
+Every public form (home, product, area, calculator gate) requires phone OTP
+verification before a lead is saved — `leads.verified_at` / `phone_verified`
+are set only after `/api/otp/verify` succeeds and the signed token is accepted
+by `/api/leads`.
+
+- **Rules:** 6-digit codes, 5-minute expiry, max 3 attempts per code,
+  30-second resend cooldown, SHA-256 hashed storage (plaintext never stored).
+- **Providers** (`OTP_PROVIDER`): `mock` (console — dev only), `msg91`, `twilio`.
+- **Abuse protection:** `/api/otp/send` is rate-limited per phone (5/hour) and
+  per IP (20/10min) and **fails closed** if the limiter errors. Optional
+  Cloudflare Turnstile via `NEXT_PUBLIC_TURNSTILE_SITE_KEY` +
+  `TURNSTILE_SECRET_KEY`.
+- Indian mobiles only: 10 digits starting 6–9, optional +91.
+
+## Auto-assignment & notifications
+
+- `staff_coverage` maps staff → state (+ optional city). New verified leads go
+  to a city match, else state coverage, round-robin (least-recently-assigned);
+  fallback = first admin with `leads.unassigned = true`.
+- Manage coverage at `/admin/settings` (admin only); staff alert phone and
+  per-channel notification preferences are managed there too.
+- On save, the assignee is notified via WhatsApp/SMS/email
+  (`NOTIFY_*_PROVIDER`, default `mock` → server console). Up to 3 attempts;
+  every attempt is recorded in `notification_log`. Failures never block the
+  lead save.
+
 ## Roles & RLS summary
 
-| Role                  | Can do                                                         |
-| --------------------- | -------------------------------------------------------------- |
-| anon                  | nothing on tables (only `POST /api/leads` server route writes) |
-| sales (authenticated) | read leads/notes/followups, add notes & followups              |
-| admin                 | everything above + create/update/delete leads, manage profiles |
+| Role                  | Can do                                                        |
+| --------------------- | ------------------------------------------------------------- |
+| anon                  | nothing on tables (only server routes via service role)       |
+| sales (authenticated) | read/update **own assigned** leads, notes & followups on them |
+| admin                 | everything + manage profiles/coverage, all leads              |
 
-The `leads.assigned_to` column is in place so sales policies can later be
-restricted to `assigned_to = auth.uid()` — see the TODO in the migration.
+Sales scoping is enforced in RLS (`leads_select_scoped`,
+`leads_sales_update_own`), not just the UI.
 
 ## Rate limiting
 

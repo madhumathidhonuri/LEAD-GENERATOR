@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { STATES, VEHICLE_TYPES, PRODUCT_INTERESTS } from "@/lib/lead-schema";
 import type { LeadInput } from "@/lib/lead-schema";
+import { useOtp } from "@/components/otp-verification";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -52,10 +53,23 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
   const t = useTranslations("form");
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [otpCode, setOtpCode] = useState("");
   const attribution = useAttribution();
+  const otp = useOtp();
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    // Phase 1: phone not yet verified → send OTP and stop.
+    if (!otp.token) {
+      const phone = String(new FormData(e.currentTarget).get("phone") ?? "");
+      if (!phone) return; // browser `required` handles empty
+      const sent = await otp.sendOtp(phone);
+      if (!sent) setErrorMsg(otp.error ?? t("error"));
+      return;
+    }
+
     setStatus("submitting");
     setErrorMsg("");
 
@@ -68,6 +82,7 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
+          otpToken: otp.token,
           source,
           ...extraPayload,
           ...attribution,
@@ -77,8 +92,12 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
       if (res.ok) {
         setStatus("success");
         form.reset();
+        otp.reset();
+        setOtpCode("");
       } else {
         const body = await res.json().catch(() => null);
+        // Token expired/invalid → force re-verification.
+        if (res.status === 403) otp.reset();
         setErrorMsg(body?.error ?? t("error"));
         setStatus("error");
       }
@@ -86,6 +105,12 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
       setErrorMsg(t("error"));
       setStatus("error");
     }
+  }
+
+  async function onVerifyOtp() {
+    const phone = String(new FormData(formRef.current!).get("phone") ?? "");
+    const ok = await otp.verifyOtp(phone, otpCode);
+    if (ok) formRef.current?.requestSubmit();
   }
 
   if (status === "success") {
@@ -109,7 +134,7 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
       <h2 className="text-2xl font-bold tracking-tight">{t("title")}</h2>
       <p className="mt-2 text-sm text-slate-600">{t("subtitle")}</p>
 
-      <form onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+      <form ref={formRef} onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
         {/* Honeypot — hidden from real users */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor="website">Website</label>
@@ -141,6 +166,7 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
             required
             placeholder={t("placeholders.phone")}
             className={inputCls}
+            onChange={() => otp.token && otp.reset()}
           />
         </div>
         <div>
@@ -237,6 +263,49 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
           </div>
         </div>
 
+        {/* OTP verification step */}
+        {otp.sent && !otp.token && (
+          <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 sm:col-span-2">
+            <p className="text-sm font-medium text-blue-900">{t("otp.sentHint")}</p>
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+              <input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                placeholder={t("otp.codePlaceholder")}
+                className={`${inputCls} tracking-[0.4em] sm:max-w-[10rem]`}
+              />
+              <button
+                type="button"
+                onClick={onVerifyOtp}
+                disabled={otp.busy !== null || otpCode.length !== 6}
+                className="rounded-lg bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-60"
+              >
+                {otp.busy === "verify" ? t("otp.verifying") : t("otp.verify")}
+              </button>
+            </div>
+            {otp.error && <p className="mt-2 text-sm text-red-600">{otp.error}</p>}
+            <button
+              type="button"
+              onClick={async () => {
+                const phone = String(new FormData(formRef.current!).get("phone") ?? "");
+                await otp.sendOtp(phone);
+              }}
+              disabled={otp.busy !== null || otp.cooldownLeft > 0}
+              className="mt-2 text-xs text-blue-700 underline disabled:opacity-50"
+            >
+              {t("otp.resend")}
+            </button>
+          </div>
+        )}
+        {otp.token && (
+          <p className="text-sm font-medium text-emerald-700 sm:col-span-2">
+            ✓ {t("otp.verified")}
+          </p>
+        )}
+
         {status === "error" && (
           <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 sm:col-span-2">
             {errorMsg}
@@ -245,10 +314,14 @@ export function LeadForm({ defaults, source, extraPayload }: LeadFormProps) {
 
         <button
           type="submit"
-          disabled={status === "submitting"}
+          disabled={status === "submitting" || otp.busy !== null}
           className="rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white transition hover:bg-blue-600 disabled:opacity-60 sm:col-span-2"
         >
-          {status === "submitting" ? t("submitting") : t("submit")}
+          {otp.token
+            ? status === "submitting"
+              ? t("submitting")
+              : t("submit")
+            : t("otp.sendCode")}
         </button>
       </form>
     </div>

@@ -9,6 +9,7 @@ const valid = {
   vehicleType: "truck",
   vehicleCount: "5",
   productInterest: "both",
+  otpToken: "dGVzdHBheWxvYWQxMjM.c2lnbmF0dXJlMTIz",
 };
 
 describe("leadSchema", () => {

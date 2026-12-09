@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { LeadList } from "@/components/admin-lead-list";
+import { KanbanBoard } from "@/components/kanban-board";
 import { siteConfig } from "@/lib/site-config";
+import Link from "next/link";
 
-// Admin requires request-time auth — opt out of prerendering under Cache Components.
 export const instant = false;
 
 export default async function AdminPage() {
@@ -21,28 +21,41 @@ export default async function AdminPage() {
     .single();
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <main className="px-4 py-8">
+      <div className="mx-auto mb-6 flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{siteConfig.companyName} — Leads</h1>
+          <h1 className="text-2xl font-bold">{siteConfig.companyName} — Pipeline</h1>
           <p className="text-sm text-slate-500">
-            Signed in as {profile?.full_name ?? user.email} ({profile?.role ?? "staff"})
+            {profile?.full_name ?? user.email} ({profile?.role ?? "staff"}) · drag cards to change
+            status
           </p>
         </div>
-        <form
-          action={async () => {
-            "use server";
-            const s = await createClient();
-            await s.auth.signOut();
-            redirect("/admin/login");
-          }}
-        >
-          <button className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">
-            Sign out
-          </button>
-        </form>
+        <div className="flex items-center gap-3">
+          {profile?.role === "admin" && (
+            <Link
+              href="/admin/settings"
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
+            >
+              Staff & Coverage
+            </Link>
+          )}
+          <form
+            action={async () => {
+              "use server";
+              const s = await createClient();
+              await s.auth.signOut();
+              redirect("/admin/login");
+            }}
+          >
+            <button className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
-      <LeadList />
+      <div className="mx-auto max-w-[1600px]">
+        <KanbanBoard />
+      </div>
     </main>
   );
 }

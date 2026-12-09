@@ -45,6 +45,8 @@ export const leadSchema = z.object({
   utm_content: utmField,
   landing_page: utmField,
   calculator_inputs: calculatorInputsSchema.optional(),
+  // Signed token returned by /api/otp/verify — proves the phone was verified.
+  otpToken: z.string().min(20).max(500),
   // Honeypot — real users never see/fill this field. Any value trips the
   // spam check in the route handler (which returns fake success).
   website: z.string().max(200).optional(),

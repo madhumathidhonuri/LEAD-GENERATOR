@@ -116,6 +116,15 @@
     "successTitle": "Request received!",
     "successText": "Thank you! Our team will call you shortly.",
     "error": "Something went wrong. Please try again or call us directly.",
+    "otp": {
+      "sendCode": "Send verification code",
+      "sentHint": "We sent a 6-digit code to your phone number. Enter it below to verify.",
+      "codePlaceholder": "6-digit code",
+      "verify": "Verify",
+      "verifying": "Verifying…",
+      "verified": "Phone number verified",
+      "resend": "Resend code"
+    },
     "placeholders": {
       "name": "e.g. Ravi Kumar",
       "phone": "10-digit mobile number",

@@ -42,3 +42,9 @@ Caveats specific to these:
   of locale — confirm preference.
 - Product/area page FAQs were written to match English claims — verify
   warranty (1 year) and install-time (90 min) statements against reality.
+
+## Phase 3 additions
+
+- `form.otp.*` — OTP send/verify/resend strings (en/te/ta). Verify the
+  Telugu/Tamil phrasing for "verification code" matches SMS wording your
+  provider template will actually send.

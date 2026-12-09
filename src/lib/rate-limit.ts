@@ -74,6 +74,33 @@ function provider(): "supabase" | "memory" {
   return process.env.SUPABASE_SERVICE_ROLE_KEY ? "supabase" : "memory";
 }
 
+/**
+ * Fail-closed variant for sensitive endpoints (OTP). Throws if the
+ * rate-limit backend errors so callers can reject the request.
+ */
+export async function checkRateLimitStrict(
+  key: string,
+  max = MAX_REQUESTS,
+  windowSeconds = WINDOW_SECONDS,
+): Promise<RateLimitResult> {
+  if (provider() === "memory") {
+    // Memory provider ignores custom limits; reuse the shared window.
+    return memoryRateLimit(`${key}:${max}:${windowSeconds}`);
+  }
+  const supabase = createServiceClient();
+  const { data, error } = await supabase.rpc("rate_limit_hit", {
+    p_key: key,
+    p_window_seconds: windowSeconds,
+    p_max: max,
+  });
+  if (error) throw new Error(`rate_limit_hit failed: ${error.message}`);
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    allowed: Boolean(row?.allowed),
+    retryAfterSeconds: Number(row?.retry_after ?? 0),
+  };
+}
+
 export async function checkRateLimit(key: string): Promise<RateLimitResult> {
   return provider() === "supabase" ? supabaseRateLimit(key) : memoryRateLimit(key);
 }
